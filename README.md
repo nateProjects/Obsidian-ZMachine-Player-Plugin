@@ -4,6 +4,11 @@ Play Zork and other Z-machine interactive fiction (Infocom games and modern Info
 
 Desktop only. The plugin runs **dfrotz**, the line-based build of [Frotz](https://davidgriffith.gitlab.io/frotz/), which you install yourself.
 
+![A game of Zork I in an Obsidian tab, with the story panel beside it](images/2-game-and-story-panel.png)
+
+![The same game in a dark theme](images/2.10-dark-theme.png)
+
+
 ## Install
 
 You need two things: the plugin, and dfrotz for it to run.
@@ -54,6 +59,9 @@ Put story files (`.z1`–`.z8`, `.zblorb`, `.zlb`) anywhere in your vault and cl
 
 Bring your own story files. Infocom's games are still under copyright; Microsoft released Zork I–III under the MIT licence in 2025.
 
+![The story library, with a card for each story file in the vault](images/1-library.png)
+
+
 ## Saves and autosave
 
 Each game gets a folder under `Interactive Fiction/Saves/<game>/`. The files are standard Quetzal saves, so Frotz, Gargoyle, Lectrote and Parchment can open them too.
@@ -79,6 +87,9 @@ Bureaucracy, Border Zone and Zork Zero accept RESTORE only at their very first p
 
 To delete saves, delete the files in the game's save folder. They show in Obsidian's file explorer if "Detect all file extensions" is on under Files and links.
 
+![The restore list, showing each save with its time and room](images/4-restore-list.png)
+
+
 ## Maps, notes and the story panel
 
 - **Map.** Each game gets a Canvas map at `Interactive Fiction/<game>/<game> map.canvas`, drawn as you play. Rooms are placed in the direction you went; arrows are labelled with the direction or the command ("climb tree"), and become two-headed ("n ↔ s") when you come back the other way. Move, colour or annotate cards freely: the plugin only adds new rooms and passages. Open it with the 🗺 button in the game tab.
@@ -88,6 +99,11 @@ To delete saves, delete the files in the game's save folder. They show in Obsidi
 - **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description.
 
 Rooms are recognised by the game's room headings (a short title line such as "West of House"), or by the status line with Frotz 2.55+. Two different rooms with the same name, such as Zork's mazes and forests, share one card.
+
+![The Canvas map drawn while playing Zork I](images/5-map.png)
+
+![A room note, with the first description quoted](images/8-room-note.png)
+
 
 ## Hints and feelies
 
@@ -102,6 +118,9 @@ The hint books and feelies are Activision's copyright, so the plugin includes ne
 
 Infocom games are recognised by the release and serial number inside the story file (164 releases of 34 games), so a renamed file still gets the right title, hints and links.
 
+![A feelies note](images/7-feelies-note.png)
+
+
 ## Transcripts
 
 With **Write transcripts** on, your commands are written in bold and each room you enter gets a heading (a link to its room note when room notes are on). Choose where turns go under Settings → Transcripts:
@@ -111,6 +130,9 @@ With **Write transcripts** on, your commands are written in bold and each room y
 - **Daily note**: today's daily note, under a heading with the game and the time. Needs the Daily notes core plugin; without it, the plugin falls back to one note per game and says so.
 
 Open the transcript from the tab's 📄 button.
+
+![A transcript note, with room headings as links and commands in bold](images/9-transcript.png)
+
 
 ## Syncing between devices
 
