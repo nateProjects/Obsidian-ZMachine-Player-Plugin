@@ -99,7 +99,7 @@ test("story panel state: room, inventory, links", async () => {
   assert.deepEqual(state.inventory.items, ["A leaflet"]);
   assert.equal(state.mapPath, "Interactive Fiction/zork1/zork1 map.canvas");
   assert.equal(state.roomNotePath, "Interactive Fiction/zork1/Rooms/West of House.md");
-  assert.equal(view.statusEl.textContent, "West of House");
+  assert.ok(view.statusEl.textContent.startsWith("West of House"), "status shows the room: " + view.statusEl.textContent);
   await view.onClose();
 });
 

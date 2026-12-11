@@ -48,7 +48,8 @@ test("plays, autosaves each turn, writes a transcript", async () => {
   assert.match(shown, />north/);
   assert.match(shown, /North of House/);
   assert.doesNotMatch(shown, /filename|Overwrite|^Ok\.$/m);
-  assert.equal(v.statusEl.textContent, "North of House", "room fallback for the blank v3 status line");
+  // dfrotz 2.54 leaves the v3 status line blank (room guess shown); 2.55+ gives the real one.
+  assert.ok(v.statusEl.textContent.startsWith("North of House"), "status shows the room: " + v.statusEl.textContent);
   await v.onClose();
   const md = readFileSync(join(vault, "Interactive Fiction", "Transcripts", "zork1 transcript.md"), "utf8");
   assert.match(md, /^## Session/);
