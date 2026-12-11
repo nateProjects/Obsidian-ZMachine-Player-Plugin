@@ -1,6 +1,6 @@
 {
   "name": "z-machine-player",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Play Z-machine interactive fiction (Infocom and Inform games) inside Obsidian, using dfrotz.",
   "main": "main.js",
   "license": "Apache-2.0",
