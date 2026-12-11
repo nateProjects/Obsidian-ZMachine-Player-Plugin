@@ -7,6 +7,7 @@ import { Move } from "./tracker";
 import { HintQuestion, hintsToMarkdown, hintsUrl, parseHintsMarkdown } from "./hints";
 import { CatalogGame } from "./data/infocomCatalog";
 import { ifdbUrl } from "./identity";
+import { coverUrlFrom, ifdbRecordUrl, imageExtension } from "./covers";
 
 export const FEELIES_SOURCES = [
 	{ name: "IF Archive: Infocom shipped documentation", url: "https://www.ifarchive.org/indexes/if-archive/infocom/shipped-documentation/" },
@@ -205,6 +206,48 @@ export class GameFiles {
 	async openHints() {
 		if (this.hasHints()) await this.openInSplit(this.hintsPath);
 		else await this.downloadHints();
+	}
+
+	// ---- Cover art ---------------------------------------------------------------------------
+
+	/** The cover image saved in the game's folder, if there is one. */
+	coverFile(): TFile | undefined {
+		for (const ext of ["jpg", "png", "gif", "webp"]) {
+			const file = this.app.vault.getAbstractFileByPath(normalizePath(`${this.folder}/cover.${ext}`));
+			if (file instanceof TFile) return file;
+		}
+		return undefined;
+	}
+
+	/** Downloads the game's cover from IFDB (only when the player asks) and saves it as cover.<ext>. */
+	async downloadCover(ifdbId: string | undefined, quiet = false): Promise<TFile | undefined> {
+		const say = (text: string) => !quiet && new Notice(text);
+		if (!ifdbId) {
+			say("This game is not in the Infocom catalogue, so there is no IFDB page to take a cover from.");
+			return undefined;
+		}
+		try {
+			const coverUrl = coverUrlFrom((await requestUrl({ url: ifdbRecordUrl(ifdbId) })).json);
+			if (!coverUrl) {
+				say("IFDB has no cover for this game.");
+				return undefined;
+			}
+			const bytes = new Uint8Array((await requestUrl({ url: coverUrl })).arrayBuffer);
+			const ext = imageExtension(bytes);
+			if (!ext || bytes.length > 8_000_000) {
+				say("IFDB sent something that is not a usable picture.");
+				return undefined;
+			}
+			return await this.enqueue(async () => {
+				await this.ensureFolder(this.folder);
+				const existing = this.coverFile();
+				if (existing) await this.app.vault.trash(existing, true);
+				return this.app.vault.createBinary(normalizePath(`${this.folder}/cover.${ext}`), bytes.buffer);
+			});
+		} catch (e) {
+			say(`Could not download the cover: ${(e as Error).message}`);
+			return undefined;
+		}
 	}
 
 	// ---- Feelies -----------------------------------------------------------------------------

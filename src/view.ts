@@ -1,7 +1,7 @@
 import { FileSystemAdapter, FileView, Menu, Notice, TFile, WorkspaceLeaf } from "obsidian";
 import { existsSync, writeFileSync } from "fs";
 import { join } from "path";
-import { AUTOSAVE_FILE, DfrotzSession, Prompt, StoryEvent, findDfrotz, storyInfo } from "./session";
+import { AUTOSAVE_FILE, DfrotzSession, Prompt, StoryEvent, StorySession, WasmSession, findDfrotz, storyInfo } from "./session";
 import { TranscriptWriter } from "./transcript";
 import { RestoreModal, SaveEntry, SaveNameModal, Snapshot, listSaves, readSnapshot } from "./saves";
 import { Tracker, roomFromStatus } from "./tracker";
@@ -43,7 +43,7 @@ const RESTORE_CONTEXT_LINES = 40;
 type PendingAction = { kind: "save"; file: string } | { kind: "restore"; entry: SaveEntry };
 
 export class StoryView extends FileView {
-	private session: DfrotzSession | undefined;
+	private session: StorySession | undefined;
 	private transcript: TranscriptWriter | undefined;
 	private saveDirectory = "";
 	private statusEl!: HTMLElement;
@@ -241,14 +241,20 @@ export class StoryView extends FileView {
 		const info = storyInfo(story);
 		this.saveDirectory = join(adapter.getBasePath(), settings.savesFolder, info.catalogId || "story");
 		// Events from a session that has since been stopped or replaced are ignored.
-		const session: DfrotzSession = new DfrotzSession({
-			dfrotz: findDfrotz(settings.dfrotzPath),
-			story,
-			saveDirectory: this.saveDirectory,
-			warnings: settings.showWarnings,
-			onEvent: (e) => this.session === session && this.onEvent(e),
-			onExit: (code, error) => this.session === session && this.onExit(code, error),
-		});
+		const events = {
+			onEvent: (e: StoryEvent) => this.session === session && this.onEvent(e),
+			onExit: (code: number | null, error?: string) => this.session === session && this.onExit(code, error),
+		};
+		const session: StorySession =
+			settings.engine === "dfrotz"
+				? new DfrotzSession({
+						dfrotz: findDfrotz(settings.dfrotzPath),
+						story,
+						saveDirectory: this.saveDirectory,
+						warnings: settings.showWarnings,
+						...events,
+					})
+				: new WasmSession({ story, saveDirectory: this.saveDirectory, ...events });
 		this.session = session;
 		this.transcript = settings.transcripts
 			? new TranscriptWriter(this.app, settings.transcriptFolder, file.basename, settings.transcriptMode)
@@ -283,7 +289,7 @@ export class StoryView extends FileView {
 		try {
 			this.session.start();
 		} catch (error) {
-			this.addLine("zmp-error", `Could not start dfrotz: ${(error as Error).message}`);
+			this.addLine("zmp-error", `Could not start the story: ${(error as Error).message}`);
 		}
 		this.inputEl.focus();
 	}
@@ -560,7 +566,7 @@ export class StoryView extends FileView {
 			const button = this.logEl.createEl("button", { text: "Open settings", cls: "zmp-button" });
 			button.onclick = () => this.plugin.openSettings();
 		} else {
-			this.addLine("zmp-notice", code === 0 ? "The story has ended." : `dfrotz stopped (exit code ${code}).`);
+			this.addLine("zmp-notice", code === 0 ? "The story has ended." : `The interpreter stopped (exit code ${code}).`);
 			const button = this.logEl.createEl("button", { text: "Play again", cls: "zmp-button" });
 			button.onclick = () => this.restart(true);
 		}

@@ -2,7 +2,7 @@
 
 Play Zork and other Z-machine interactive fiction (Infocom games and modern Inform games) in an Obsidian tab. Saves and Markdown transcripts go into your vault.
 
-Desktop only. The plugin runs **dfrotz**, the line-based build of [Frotz](https://davidgriffith.gitlab.io/frotz/), which you install yourself.
+Desktop only. Games run in a built-in interpreter ([Bocfel](https://github.com/garglk/garglk/tree/master/terps/bocfel), compiled to WebAssembly), so there's nothing else to install. If you'd rather use your own **dfrotz**, the line-based build of [Frotz](https://davidgriffith.gitlab.io/frotz/), pick it under Settings → Interpreter → Engine.
 
 ![A game of Zork I in an Obsidian tab, with the story panel beside it](images/2-game-and-story-panel.png)
 
@@ -10,15 +10,9 @@ Desktop only. The plugin runs **dfrotz**, the line-based build of [Frotz](https:
 
 ## Install
 
-You need two things: the plugin, and dfrotz for it to run.
+Install the plugin and you're ready to play: the interpreter is built in.
 
-### 1. Install Frotz
-
-- **macOS:** `brew install frotz`
-- **Debian/Ubuntu:** `sudo apt install frotz` (puts dfrotz at `/usr/games/dfrotz`)
-- **Windows:** build dfrotz from the Frotz source, or run it through WSL, then set its path in the plugin settings.
-
-### 2. Install the plugin
+### Install the plugin
 
 There's no community-directory listing yet, so for now it's either BRAT or a manual install.
 
@@ -42,9 +36,17 @@ npm run build
 
 Then copy the three files the build leaves in the project root (`main.js`, `manifest.json`, `styles.css`) into `<vault>/.obsidian/plugins/z-machine-player/`. Reload Obsidian, and turn on **Z-Machine Player** under Settings → Community plugins.
 
-### 3. Check dfrotz is found
+### Optional: use dfrotz instead
 
-Open the plugin's settings and press **Test** next to "dfrotz path". Leave the path empty unless the test fails. The plugin looks in Homebrew's folder, `/usr/local/bin`, `/usr/bin`, `/usr/games` and `/snap/bin`, because Obsidian started from the Dock or Start menu often doesn't see your shell's `PATH`.
+The built-in engine is the default. If you'd rather run your own Frotz, install it, then choose **dfrotz** under Settings → Interpreter → Engine.
+
+- **macOS:** `brew install frotz`
+- **Debian/Ubuntu:** `sudo apt install frotz` (puts dfrotz at `/usr/games/dfrotz`)
+- **Windows:** build dfrotz from the Frotz source, or run it through WSL, then set its path in the plugin settings.
+
+Press **Test** next to "dfrotz path" to check it's found. Leave the path empty unless the test fails: the plugin looks in Homebrew's folder, `/usr/local/bin`, `/usr/bin`, `/usr/games` and `/snap/bin`, because Obsidian started from the Dock or Start menu often doesn't see your shell's `PATH`.
+
+Saves are the same Quetzal files with either engine, so you can switch back and forth without losing a game.
 
 ## Play
 
@@ -52,7 +54,7 @@ Put story files (`.z1`–`.z8`, `.zblorb`, `.zlb`) anywhere in your vault and cl
 
 - Type commands at the bottom. Up and Down step through earlier commands.
 - When the game wants a single key ("press any key"), the next key you press is sent.
-- The bar at the top shows the game's status line. dfrotz 2.54, the version Debian and Ubuntu ship, leaves the status line blank in Version 1–3 games such as Zork, so the plugin shows the room name it picks up from the text instead. Frotz 2.55 or later shows the real status line with score and moves.
+- The bar at the top shows the game's status line, with score and moves. (With the dfrotz engine: dfrotz 2.54, the version Debian and Ubuntu ship, leaves the status line blank in Version 1–3 games such as Zork, so the plugin shows the room name it picks up from the text instead; Frotz 2.55 or later shows the real one.)
 - **Start over** (the ↺ button, or the tab's ⋯ menu) begins a new game.
 - Each game plays in one tab. "Play a story file…" switches to it if it is already open; opening the same file in a second tab offers to go to the first.
 
@@ -96,7 +98,8 @@ To delete saves, delete the files in the game's save folder. They show in Obsidi
 
 - **Game notes**: the ✎ button opens `<game> notes.md`, with a section for puzzles and a folded hint callout you can copy.
 - **Story panel** ("Open story panel" in the command palette): your location, what you carried the last time you typed INVENTORY, and buttons for the map, notes, transcript, save and restore. The panel never types INVENTORY for you: in most games that uses a turn.
-- **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description.
+- **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description. For Infocom games, **Get cover** downloads the box art from [IFDB](https://ifdb.org) into the game's folder (only when you ask; nothing is bundled), and **Get missing covers** does the lot.
+- **Games folder.** Story files can live anywhere in the vault. If you'd like one place for them, **Create games folder** (a button in the library, or a command) makes `Interactive Fiction/Games`; change the name under Settings → Library.
 
 Rooms are recognised by the game's room headings (a short title line such as "West of House"), or by the status line with Frotz 2.55+. Two different rooms with the same name, such as Zork's mazes and forests, share one card.
 
@@ -111,7 +114,7 @@ Rooms are recognised by the game's room headings (a short title line such as "We
 
 The hint books and feelies are Activision's copyright, so the plugin includes neither.
 
-**Network use:** the plugin goes online only when you choose "Get hints", to fetch one file from `raw.githubusercontent.com`. Everything else works offline.
+**Network use:** the plugin goes online only when you ask: "Get hints" fetches one file from `raw.githubusercontent.com`, and "Get cover" fetches one record and one picture from `ifdb.org`. Everything else works offline.
 
 Infocom games are recognised by the release and serial number inside the story file (164 releases of 34 games), so a renamed file still gets the right title, hints and links.
 
@@ -136,11 +139,11 @@ Story files and saves are not Markdown, so:
 - **Obsidian Sync** copies them only if **Sync all other types** is on (Settings → Sync → Selective sync). Turn it on on **each** device.
 - **iCloud, Dropbox, OneDrive, Syncthing, Git** copy them like any other file.
 - Play a game on **one device at a time**. Each device's autosave replaces the other's.
-- Phones and tablets can sync and read saves and transcripts, but cannot play, because the plugin needs dfrotz.
+- Phones and tablets can sync and read saves and transcripts, but cannot play yet: the plugin is desktop-only for now.
 
 ## Games that only partly work
 
-Version 6 games (Zork Zero, Shogun, Journey, Arthur) show text only. Beyond Zork, Border Zone, Bureaucracy and Seastalker use full-screen menus or real-time input, which line-based dfrotz handles only partly. The plugin warns when you open one of these. A built-in WebAssembly engine (Bocfel, through emglken) is the planned fix, and it would also run on mobile.
+Version 6 games (Zork Zero, Shogun, Journey, Arthur) show text only. Beyond Zork, Border Zone, Bureaucracy and Seastalker use full-screen menus or real-time input. The built-in engine runs timed input, but this view shows only the game's text and one status row, not a game's full-screen upper window, so those games are only partly playable. The plugin warns when you open one of these. Running on phones and tablets is planned.
 
 ## Development
 
@@ -148,11 +151,11 @@ Version 6 games (Zork Zero, Shogun, Journey, Arthur) show text only. Beyond Zork
 npm install
 npm run build          # typecheck + main.js
 npm run lint           # Obsidian's plugin guidelines (eslint-plugin-obsidianmd)
-npm test               # runs real dfrotz against Zork I (tests/fixtures)
+npm test               # runs both engines against Zork I (tests/fixtures)
 DFROTZ=/path/to/dfrotz npm test
 ```
 
-`npm test` needs dfrotz installed (it fails with "Could not find dfrotz" otherwise). `npm run dev` rebuilds `main.js` on every change.
+`npm test` also needs dfrotz installed, to test the dfrotz engine and the saves shared between the two (it fails with "Could not find dfrotz" otherwise). `npm run dev` rebuilds `main.js` on every change.
 
 `node scripts/build-infocom-catalog.mjs` rebuilds `src/data/infocomCatalog.ts` from the-infocom-files (needs git and github.com).
 
@@ -164,4 +167,4 @@ The tests drive both the dfrotz session and the Obsidian view (with a small mock
 
 ## Credits
 
-The dfrotz output parser is ported from [Infocom Arcade](https://github.com/hodgemann/infocom-arcade) (Apache-2.0). See NOTICE.
+The built-in engine is [Bocfel](https://github.com/garglk/garglk/tree/master/terps/bocfel) by Chris Spiegel, compiled to WebAssembly by [emglken](https://github.com/curiousdannii/emglken) (both MIT). The dfrotz output parser is ported from [Infocom Arcade](https://github.com/hodgemann/infocom-arcade) (Apache-2.0). See NOTICE.
