@@ -1,0 +1,43 @@
+name: Release
+
+# Push a tag that matches the version in manifest.json (e.g. 0.3.1, no "v").
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Frotz
+        run: sudo apt-get update && sudo apt-get install -y frotz
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: DFROTZ=/usr/games/dfrotz npm test
+      - name: Check the tag matches manifest.json
+        run: |
+          v=$(node -p "require('./manifest.json').version")
+          if [ "$v" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match manifest.json version $v" >&2
+            exit 1
+          fi
+      - name: Write release notes
+        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md \
+            main.js manifest.json styles.css

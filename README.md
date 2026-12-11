@@ -16,9 +16,16 @@ You need two things: the plugin, and dfrotz for it to run.
 
 ### 2. Install the plugin
 
-There's no community-directory listing yet, so for now it's a manual install.
+There's no community-directory listing yet, so for now it's either BRAT or a manual install.
 
-**From a release:** download `main.js`, `manifest.json` and `styles.css` and put them in `<vault>/.obsidian/plugins/z-machine-player/`.
+**With BRAT (easiest, and updates itself):** [BRAT](https://github.com/TfTHacker/obsidian42-brat) installs plugins straight from a GitHub repository's releases.
+
+1. Install **Obsidian42 - BRAT** from Settings → Community plugins → Browse, and enable it.
+2. Open the command palette and run **BRAT: Add a beta plugin for testing**.
+3. Paste `https://github.com/nateProjects/Obsidian-ZMachine-Player-Plugin` and choose **Add Plugin**. BRAT picks the latest release.
+4. Enable **Z-Machine Player** under Settings → Community plugins. BRAT checks for new releases on startup and offers updates.
+
+**From a release by hand:** download `main.js`, `manifest.json` and `styles.css` and put them in `<vault>/.obsidian/plugins/z-machine-player/`.
 
 **From source:** you'll need Node 22 or newer.
 
