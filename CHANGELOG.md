@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Free games.** **Add free games…** (a button in the library, and a command) offers ten well-loved Z-machine games that their authors give away: Photopia, Curses, Jigsaw, Spider and Web, Shade, Anchorhead, Savoir-Faire, Lost Pig, Endless, Nameless and Weird City Interloper. Each downloads from the IF Archive into your games folder only when you choose it, and nothing is bundled. Their covers can then be fetched like the Infocom ones. The IF Archive is closed to some countries, and Anchorhead's file is restricted from some places; the plugin says so and links the game's IFDB page.
+- **Upper window.** The built-in engine now shows a game's own upper window: boxed epigraphs and quotes (Curses, Jigsaw, Photopia) and the extra rows menus use, as fixed-width text above the story. Before, only the status row was shown.
+- **Which interpreter.** The tab's ⋯ menu shows which interpreter is running, hovering the status bar shows it, and a line at the start of each session says so.
+- **Map: same-named rooms.** A room name reached by a new path with a clearly different description is now its own place ("Forest", "Forest (2)"), and paths already walked lead to the same place again. Rooms with identical names and descriptions (Zork's mazes) still share a card, because the game gives nothing else to tell them apart. Resuming a game starts the tracking afresh.
+- **Map: dark rooms.** A move into the dark is drawn as a "Dark room", and the way out leaves from it, instead of breaking the chain of arrows.
+- The library's "Create games folder" button no longer shows when the folder exists (however its capitals are typed), and appears or disappears as the folder is made or removed.
+
 ## 0.4.0
 
 - **Built-in engine.** Z-Machine Player can now run games itself with Bocfel, a Z-machine interpreter compiled to WebAssembly (through emglken), so nothing else needs installing. It is the new default; the dfrotz engine stays as an option (Settings → Interpreter → Engine). Bocfel gives the real status line in every game and, unlike line-based dfrotz, supports timed input and the upper window.

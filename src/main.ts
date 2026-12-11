@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS, ZMachineSettingTab, ZMachineSettings, cleanSettings }
 import { STORY_EXTENSIONS, StoryView, VIEW_TYPE_ZMACHINE } from "./view";
 import { StoryPanel, VIEW_TYPE_PANEL } from "./panel";
 import { LibraryView, VIEW_TYPE_LIBRARY } from "./library";
+import { FreeGamesModal } from "./freeGamesModal";
 
 export default class ZMachinePlayerPlugin extends Plugin {
 	settings: ZMachineSettings = DEFAULT_SETTINGS;
@@ -71,6 +72,7 @@ export default class ZMachinePlayerPlugin extends Plugin {
 		});
 
 		this.addCommand({ id: "open-panel", name: "Open story panel", callback: () => void this.openPanel() });
+		this.addCommand({ id: "add-free-games", name: "Add free games…", callback: () => this.openFreeGames() });
 		this.addCommand({ id: "create-story-folder", name: "Create games folder", callback: () => void this.createStoryFolder() });
 		this.addCommand({ id: "open-library", name: "Open story library", callback: () => void this.openLibrary() });
 
@@ -126,14 +128,32 @@ export default class ZMachinePlayerPlugin extends Plugin {
 	}
 
 	/** Makes the games folder (and any parents) so there is somewhere obvious to drop story files. */
-	async createStoryFolder() {
+	async createStoryFolder(quiet = false) {
 		const parts = this.settings.storyFolder.split("/").filter(Boolean);
 		let path = "";
 		for (const part of parts) {
 			path = path ? `${path}/${part}` : part;
 			if (!(this.app.vault.getAbstractFileByPath(path) instanceof TFolder)) await this.app.vault.createFolder(path);
 		}
-		new Notice(`Created “${this.settings.storyFolder}”. Put story files in it and they will show in the library.`);
+		if (!quiet) new Notice(`Created “${this.settings.storyFolder}”. Put story files in it and they will show in the library.`);
+	}
+
+	/** Offers the free games list; what is already in the vault is marked, and the library refreshes after each add. */
+	openFreeGames() {
+		const have = (game: { file: string }) =>
+			this.app.vault.getFiles().some((f) => f.name.toLowerCase() === game.file.toLowerCase());
+		new FreeGamesModal(
+			this.app,
+			this.settings.storyFolder,
+			have,
+			async () => {
+				await this.createStoryFolder(true);
+			},
+			() => {
+				const library = this.app.workspace.getLeavesOfType(VIEW_TYPE_LIBRARY)[0]?.view;
+				if (library instanceof LibraryView) void library.refresh();
+			},
+		).open();
 	}
 
 	async openLibrary() {
