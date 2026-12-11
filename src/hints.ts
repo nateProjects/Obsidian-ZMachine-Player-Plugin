@@ -80,6 +80,35 @@ export function hintsToMarkdown(book: HintNode, source: string): string {
 	return out.join("\n");
 }
 
+/** Hints written for this plugin (original wording) for the free games, bundled and used offline. */
+export interface BundledHintBook {
+	title: string;
+	/** Where the facts came from, shown at the top of the note. */
+	credit: string;
+	sections: { title: string; questions: { q: string; hints: string[] }[] }[];
+}
+
+/** A bundled hint book → the same Markdown as a downloaded one, so the panel and "hints for here" work alike. */
+export function bundledHintsToMarkdown(book: BundledHintBook): string {
+	const out: string[] = [
+		`Hints for ${book.title}, written for Z-Machine Player. ${book.credit}`,
+		"Each question and each hint stays folded until you click it; the last hint is the answer.",
+		"",
+	];
+	for (const section of book.sections) {
+		out.push(`## ${section.title}`, "");
+		for (const { q, hints } of section.questions) {
+			const parts = [`[!question]- ${q}`];
+			hints.forEach((h, i) => {
+				const label = `Hint ${i + 1}${i === hints.length - 1 && hints.length > 1 ? " (answer)" : ""}`;
+				parts.push("", quote(`[!tip]- ${label}\n${h}`, 1));
+			});
+			out.push(quote(parts.join("\n"), 1), "");
+		}
+	}
+	return out.join("\n");
+}
+
 export interface HintQuestion {
 	section: string;
 	question: string;

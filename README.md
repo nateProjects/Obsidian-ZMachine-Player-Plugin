@@ -108,7 +108,7 @@ Rooms are recognised by the game's room headings (a short title line such as "We
 
 ## Hints and feelies
 
-- **Get hints for this game** (command palette, the story panel's Hints button, or the tab's ⋯ menu) downloads that game's PRIZM InvisiClues from [infocom-hints-html](https://github.com/dfabulich/infocom-hints-html) and writes `Interactive Fiction/<game>/<game> hints.md`. Questions are grouped by area; each question and each hint stays folded until you click it, and the last hint is the answer. Hint books exist for 35 Infocom games.
+- **Get hints for this game** (command palette, the story panel's Hints button, or the tab's ⋯ menu) downloads that game's PRIZM InvisiClues from [infocom-hints-html](https://github.com/dfabulich/infocom-hints-html) and writes `Interactive Fiction/<game>/<game> hints.md`. Questions are grouped by area; each question and each hint stays folded until you click it, and the last hint is the answer. Hint books exist for 35 Infocom games, and Spider and Web has one written for this plugin (free games get theirs without any download, since the text ships with the plugin; more are planned).
 - **Import hints from a file…** does the same from a hint-book JSON file you put in your vault, without going online.
 - The story panel's **Hints for here** lists questions that mention the room you are in or something you carry, and reveals one hint at a time.
 - **Feelies**: put scans, photos or PDFs of a game's feelies and manual in `Interactive Fiction/<game>/Feelies/`. **Open feelies** shows them all in `<game> feelies.md`, with links to where to find them (the IF Archive's shipped documentation, the Infocom Gallery, the game's IFDB page). Some games ask copy-protection questions answered in the feelies.

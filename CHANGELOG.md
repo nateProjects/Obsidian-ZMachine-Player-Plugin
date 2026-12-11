@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Hints for free games.** Spider and Web now has a hint book: 25 questions, from "what is going on?" through each puzzle to both endings, each with graded hints that end in the answer. They were written for this plugin, in original words, from the community's step-by-step solution to release 4, so they come with the plugin and need no download. **Get hints** on the library card (or the panel) writes them as the usual folded-callout note, and "Hints for here" works with them. More free games to follow.
+
 ## 0.5.1
 
 - **Free games:** Slouching Towards Bedlam (Star C. Foster and Daniel Ravipinto, 2003) replaces Anchorhead, whose file the IF Archive restricts in some places.
