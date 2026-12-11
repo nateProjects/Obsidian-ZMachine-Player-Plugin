@@ -1,0 +1,92 @@
+// The room tracker against real Zork I text, and against a live dfrotz game.
+const test = require("node:test");
+const assert = require("node:assert");
+globalThis.window ??= globalThis;
+const { mkdtempSync } = require("fs");
+const { tmpdir } = require("os");
+const { join } = require("path");
+const t = require("./build/session.cjs");
+
+test("directions from commands", () => {
+  assert.equal(t.directionOf("n"), "north");
+  assert.equal(t.directionOf("go North."), "north");
+  assert.equal(t.directionOf("walk ne"), "northeast");
+  assert.equal(t.directionOf("d"), "down");
+  assert.equal(t.directionOf("climb tree"), undefined);
+  assert.equal(t.directionOf("open mailbox"), undefined);
+});
+
+test("room headings", () => {
+  for (const h of ["West of House", "Up a Tree", "Forest Path", "Behind House"]) assert.ok(t.isRoomHeading(h), h);
+  for (const h of ["Taken.", "You are empty-handed.", "(Taken)", "\"WELCOME TO ZORK!", "Release 119 / Serial number 880429", "Your score is 0 (total of 350 points), in 2 moves."])
+    assert.ok(!t.isRoomHeading(h), h);
+});
+
+test("inventory answers", () => {
+  assert.deepEqual(t.parseInventory(["You are empty-handed."]), []);
+  assert.deepEqual(t.parseInventory(["You are carrying:", "  A leaflet", "  A brass lantern"]), ["A leaflet", "A brass lantern"]);
+  assert.deepEqual(t.parseInventory(["You have a leaflet and a lamp."]), ["a leaflet", "a lamp"]);
+});
+
+test("tracker turns: opening, moves, brief revisit, non-moves, inventory", () => {
+  const tr = new t.Tracker();
+  const opening = tr.turn("", ["ZORK I: The Great Underground Empire", "Infocom interactive fiction - a fantasy story", "Release 119 / Serial number 880429", "", "West of House", "You are standing in an open field west of a white house, with a boarded front door.", "There is a small mailbox here.", ""]);
+  assert.equal(opening.room, "West of House");
+  assert.equal(opening.move, undefined);
+  assert.deepEqual(opening.description, ["You are standing in an open field west of a white house, with a boarded front door.", "There is a small mailbox here."]);
+  assert.equal(tr.turn("open mailbox", ["Opening the small mailbox reveals a leaflet.", ""]).move, undefined);
+  const n = tr.turn("n", ["North of House", "You are facing the north side of a white house.", ""]);
+  assert.deepEqual(n.move, { from: "West of House", to: "North of House", direction: "north", command: "n" });
+  tr.turn("n", ["Forest Path", "This is a path winding through a dimly lit forest.", ""]);
+  const climb = tr.turn("climb tree", ["Up a Tree", "You are about 10 feet above the ground.", ""]);
+  assert.deepEqual(climb.move, { from: "Forest Path", to: "Up a Tree", direction: undefined, command: "climb tree" });
+  const down = tr.turn("d", ["Forest Path", ""]);
+  assert.equal(down.move.direction, "down");
+  assert.equal(down.description, undefined);
+  assert.equal(tr.turn("say hello", ["Hello", ""]).move, undefined, "a lone short reply is not a room");
+  assert.deepEqual(tr.turn("i", ["You are carrying:", "  A leaflet"]).inventory, ["A leaflet"]);
+  assert.equal(tr.room, "Forest Path");
+});
+
+test("a real status line wins over text", () => {
+  const tr = new t.Tracker("Kitchen");
+  const r = tr.turn("w", ["Living Room", "You are in the living room."], "Living Room      Score: 10   Moves: 30");
+  assert.equal(r.move.to, "Living Room");
+});
+
+test("tracker follows a live game of Zork I", async () => {
+  const commands = ["n", "n", "climb tree", "d", "s", "e", "open window", "w", "inventory"];
+  const moves = [];
+  let inventory;
+  await new Promise((resolve, reject) => {
+    const tr = new t.Tracker();
+    let pending = [], last = "", queue = [...commands], s;
+    s = new t.DfrotzSession({
+      dfrotz: process.env.DFROTZ || t.findDfrotz(""), story: join(__dirname, "fixtures", "zork1.z3"),
+      saveDirectory: mkdtempSync(join(tmpdir(), "zmp-")),
+      onEvent: (e) => {
+        if (e.t === "text") pending.push(...e.lines);
+        if (e.t === "echo") last = e.text;
+        if (e.t === "prompt") {
+          const r = tr.turn(last, pending);
+          if (r.move) moves.push(`${r.move.from} -${r.move.direction ?? r.move.command}-> ${r.move.to}`);
+          if (r.inventory) inventory = r.inventory;
+          pending = [];
+          if (queue.length) s.send(queue.shift()); else s.stop();
+        }
+      },
+      onExit: (code, err) => (err ? reject(new Error(err)) : resolve()),
+    });
+    s.start();
+  });
+  assert.deepEqual(moves, [
+    "West of House -north-> North of House",
+    "North of House -north-> Forest Path",
+    "Forest Path -climb tree-> Up a Tree",
+    "Up a Tree -down-> Forest Path",
+    "Forest Path -south-> North of House",
+    "North of House -east-> Behind House",
+    "Behind House -west-> Kitchen",
+  ]);
+  assert.deepEqual(inventory, []);
+});

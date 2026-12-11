@@ -1,0 +1,82 @@
+{
+ "type": "menu",
+ "title": "Test Game",
+ "children": [
+  {
+   "title": "About",
+   "child": {
+    "type": "page",
+    "title": "About PRIZM",
+    "content": "<p>About text</p>"
+   }
+  },
+  {
+   "title": "Credits",
+   "child": {
+    "type": "page",
+    "title": "Credits",
+    "content": "<div>Written by <b>Test Author</b></div>"
+   }
+  },
+  {
+   "title": "Around the House",
+   "child": {
+    "type": "menu",
+    "title": "Around the House",
+    "children": [
+     {
+      "title": "How do I open the mailbox?",
+      "child": {
+       "type": "hints",
+       "title": "How do I open the mailbox?",
+       "hints": [
+        "Have you tried <b>OPEN</b>?",
+        "OPEN MAILBOX &gt; then read."
+       ]
+      }
+     },
+     {
+      "title": "What is the lantern for?",
+      "child": {
+       "type": "hints",
+       "title": "What is the lantern for?",
+       "hints": [
+        "Dark places.",
+        "Turn it on in the <em>Cellar</em>."
+       ]
+      }
+     },
+     {
+      "title": "Where is the Kitchen?",
+      "child": {
+       "type": "hints",
+       "title": "Where is the Kitchen?",
+       "hints": [
+        "Behind the house, through the window."
+       ]
+      }
+     },
+     {
+      "title": "What does the leaflet say?",
+      "child": {
+       "type": "hints",
+       "title": "What does the leaflet say?",
+       "hints": [
+        "Read it.",
+        "It welcomes you to Zork."
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "title": "For Your Amusement",
+   "child": {
+    "type": "items",
+    "title": "For Your Amusement",
+    "content": "<li>tried swearing?</li><li>waved the stick?</li>"
+   }
+  }
+ ]
+}

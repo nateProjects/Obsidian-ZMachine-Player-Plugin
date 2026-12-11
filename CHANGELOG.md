@@ -1,0 +1,44 @@
+# Changelog
+
+## 0.3.1
+
+Tested in Obsidian 1.15.1 on Linux with dfrotz 2.54.
+
+- **Hints.** "Get hints for this game" downloads the game's PRIZM InvisiClues from [dfabulich/infocom-hints-html](https://github.com/dfabulich/infocom-hints-html) (35 Infocom games) and writes `<game> hints.md`: questions grouped by area, each hint folded until clicked, the last marked as the answer. Nothing is downloaded until you ask. "Import hints from a file…" converts a JSON file you downloaded yourself, for offline use.
+- **Hints for here.** The story panel lists hint questions that mention your current room or something you are carrying, and reveals them one hint at a time.
+- **Feelies.** Each game has a `Feelies` folder and a `<game> feelies.md` note that shows every image and PDF in it, with links to the IF Archive's shipped documentation, the Infocom Gallery, and the game's own gallery and IFDB pages. The panel and library show how many feelies a game has.
+- **Games recognised by release.** A catalogue of 164 releases of 34 Infocom games (from [the-infocom-files](https://github.com/the-infocom-files)) identifies a story file by the release and serial in its header, so renamed files get the right title, hints, links and game quirks. Save folders still follow the file name, so existing saves stay where they are.
+- **Library:** IFDB and Infocom Gallery links, and whether hints and feelies are there.
+- **Map cards show the room name once:** new rooms are text cards with the name as a link to the room note and the first sentence of the description. Cards made by 0.3.0 are left as they are.
+- Game notes link to the hints and feelies notes.
+- Fixed: an "already open in another tab" stand-in counted as the game's tab, so the library's Continue could jump to it instead of the game. Its "Go to that tab" button now also closes it.
+
+## 0.3.0
+
+Tested in Obsidian 1.15.1 on Linux with dfrotz 2.54.
+
+- **Automatic map.** Each game gets a Canvas map (`Interactive Fiction/<game>/<game> map.canvas`) drawn as you play: a card per room, placed in the direction you went, and an arrow per passage labelled with the direction ("n") or the command ("climb tree"). Going back the other way makes the arrow two-headed ("n ↔ s"). Cards you move, colour or add stay where you put them. Open it from the tab's map button.
+- **Room notes** (optional): a note per room with its first description, shown on the map cards and linked from the transcript and the story panel.
+- **Story panel** in the right sidebar ("Open story panel"): your location, what you were carrying the last time you typed INVENTORY, and buttons for the map, notes, transcript, save and restore. It never types INVENTORY for you, because that uses a turn.
+- **Game notes**: a notes file per game with a folded-callout template for hints you don't want to see yet.
+- **Story library** (ribbon icon, "Open story library"): every story file in the vault with title, author, cover and blurb (from Blorb metadata, or bundled descriptions of the Infocom games), Z-machine version, when you last played and how many saves you have.
+- **Transcripts**: room headings when you enter a room (replacing the game's own room-name line), and a choice of one note per game, one per session, or today's daily note.
+- Blorb files (`.zblorb`) now report their Z-machine version, so warnings for full-screen and Version 6 games also work for them.
+- Room notes, game notes and transcripts no longer start with a heading repeating the file name, which Obsidian already shows as the title.
+
+## 0.2.0
+
+Tested in Obsidian 1.15.1 on Linux with dfrotz 2.54.
+
+- **Save and restore by name.** A Save button (and command) asks for a name, suggesting the room and time, and keeps a snapshot of the screen with each save. A Restore button lists every save for the game, newest first, with its time and room, and shows the end of that save's screen after restoring. If the game is busy asking a question, the save or restore waits for the next prompt.
+- **One tab per game.** "Play a story file…" switches to a game that is already open. Opening the same file in a second tab shows "already open" with a button to go there, instead of a second game writing the same autosave.
+- **Resume works for games that take RESTORE before their first ">"** (Bureaucracy, Border Zone, Zork Zero), using Infocom Arcade's list.
+- **A bare Enter at SAVE's file name prompt no longer overwrites the autosave**: it saves under the game's own name instead.
+- **Settings appear in Obsidian's settings search** (Obsidian 1.13+), are grouped under headings, and use folder pickers. Older Obsidian versions keep the previous settings page.
+- The command box no longer runs under Obsidian's status bar.
+- Follows Obsidian's plugin lint rules (`eslint-plugin-obsidianmd`): window timers, `activeDocument`, no `!important` in styles.
+- Restored game tabs in the background start dfrotz only when you open them (Obsidian defers background tabs), so no "click to start" step is needed.
+
+## 0.1.0
+
+First version: plays Z-machine games through dfrotz in a tab, autosaves every turn, resumes on reopen, writes Markdown transcripts.

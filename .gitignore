@@ -1,0 +1,10 @@
+# Local working folder (deliverables, internal docs)
+build/
+
+# Dependencies and generated output
+node_modules/
+tests/build/
+main.js
+
+# OS / editor
+.DS_Store

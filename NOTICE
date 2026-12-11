@@ -1,0 +1,42 @@
+Z-Machine Player for Obsidian
+Licensed under the Apache License, Version 2.0 — see LICENSE.
+
+This product includes material from Infocom Arcade,
+https://github.com/hodgemann/infocom-arcade
+Copyright 2026 MAXIMUM GOOSE LABORATORY
+Licensed under the Apache License, Version 2.0.
+
+Files carrying Infocom Arcade material:
+
+  src/storyParser.ts
+      A TypeScript port of story.mjs: the dfrotz output parser, the input
+      escaping, the dfrotz arguments, the per-game tables and the save-path
+      padding from server.mjs. Changes: TypeScript types, Windows path handling,
+      and a fix so a listener that answers a prompt synchronously does not
+      receive the same prompt again.
+
+  src/data/infocom.ts
+      The game descriptions from Infocom Arcade's descriptions.tsv, unchanged,
+      keyed by the same catalog ids. The titles in that file are not from
+      Infocom Arcade.
+
+  src/data/infocomCatalog.ts
+      Release numbers, serial numbers, IFDB ids and gallery links for Infocom
+      games, read from the docs/README.md files of the-infocom-files
+      repositories (https://github.com/the-infocom-files, MIT License) by
+      scripts/build-infocom-catalog.mjs. No README text is copied.
+
+Not included: the InvisiClues hint books. They remain Activision's copyright
+(the PRIZM editions say "used with permission"). The plugin downloads one from
+https://github.com/dfabulich/infocom-hints-html only when the player asks, and
+converts it into a note in the player's own vault.
+
+Test fixture:
+
+  tests/fixtures/zork1.z3
+      Zork I, Copyright (c) 2025 Microsoft, released under the MIT License
+      (tests/fixtures/LICENSE-zork1). Used only by the automated tests; it is
+      not part of the plugin build.
+
+dfrotz (Frotz) is not included. It is GPL-2.0 software that users install
+separately; the plugin runs it as a separate program.

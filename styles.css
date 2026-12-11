@@ -1,0 +1,328 @@
+.workspace-leaf-content[data-type="z-machine-story"] .view-content.zmp-view {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	font-family: var(--font-text);
+}
+
+.zmp-status {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--size-4-4);
+	padding: var(--size-4-2) var(--size-4-4);
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.zmp-status span:first-child {
+	color: var(--text-normal);
+	font-weight: var(--font-semibold);
+}
+
+.zmp-scroll {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	padding: var(--size-4-4) var(--size-4-6);
+	user-select: text;
+}
+
+.zmp-log {
+	max-width: var(--file-line-width);
+	margin: 0 auto;
+	line-height: var(--line-height-normal);
+}
+
+.zmp-line {
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+	min-height: 1em;
+}
+
+.zmp-blank {
+	height: 0.6em;
+}
+
+.zmp-command {
+	margin-top: var(--size-4-2);
+	color: var(--text-accent);
+	font-family: var(--font-monospace);
+}
+
+.zmp-earlier {
+	opacity: 0.6;
+}
+
+.zmp-notice,
+.zmp-resumed {
+	margin: var(--size-4-3) 0;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-style: italic;
+}
+
+.zmp-resumed {
+	border-top: 1px dashed var(--background-modifier-border);
+	padding-top: var(--size-4-2);
+	text-align: center;
+}
+
+.zmp-error {
+	margin: var(--size-4-3) 0;
+	color: var(--text-error);
+}
+
+.zmp-button {
+	margin: var(--size-4-2) 0;
+}
+
+.zmp-input-row {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-6);
+	/* Keep the command clear of Obsidian's floating status bar in the bottom-right corner. */
+	padding-bottom: calc(var(--size-4-2) + 22px);
+	border-top: 1px solid var(--background-modifier-border);
+	font-family: var(--font-monospace);
+}
+
+.zmp-prompt {
+	color: var(--text-accent);
+	white-space: pre;
+}
+
+.zmp-input-row input.zmp-input[type="text"],
+.zmp-input-row input.zmp-input[type="text"]:focus,
+.zmp-input-row input.zmp-input[type="text"]:hover {
+	flex: 1 1 auto;
+	font-family: var(--font-monospace);
+	border: none;
+	box-shadow: none;
+	background: transparent;
+}
+
+.zmp-setting-status {
+	margin: 0 0 var(--size-4-4);
+}
+
+.zmp-sync-note {
+	margin: var(--size-4-4) 0;
+	padding: var(--size-4-3) var(--size-4-4);
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+	font-size: var(--font-ui-small);
+}
+
+.zmp-sync-note p {
+	margin: var(--size-4-1) 0 0;
+	color: var(--text-muted);
+}
+
+.zmp-modal-error {
+	min-height: 1.4em;
+	color: var(--text-error);
+	font-size: var(--font-ui-small);
+}
+
+.zmp-save-name {
+	width: 100%;
+}
+
+.zmp-save-item .zmp-save-auto {
+	font-style: italic;
+}
+
+.zmp-save-details {
+	display: block;
+	color: var(--text-muted);
+}
+
+/* ---- Story panel (sidebar) ---- */
+
+.zmp-panel {
+	padding: var(--size-4-3);
+}
+
+.zmp-panel-title {
+	margin: 0 0 var(--size-4-3);
+}
+
+.zmp-panel-section {
+	margin-bottom: var(--size-4-4);
+}
+
+.zmp-panel-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	margin-bottom: var(--size-4-1);
+}
+
+.zmp-panel-room {
+	font-weight: var(--font-semibold);
+}
+
+.zmp-panel-status,
+.zmp-panel-hint,
+.zmp-panel-empty {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.zmp-panel-empty {
+	margin-bottom: var(--size-4-3);
+}
+
+.zmp-panel-items {
+	margin: 0;
+	padding-left: var(--size-4-5);
+}
+
+.zmp-panel-links {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--size-4-1);
+}
+
+.zmp-panel-button {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: var(--size-4-2);
+}
+
+.zmp-panel-button .svg-icon {
+	width: var(--icon-s);
+	height: var(--icon-s);
+}
+
+/* ---- Story library ---- */
+
+.zmp-library {
+	padding: var(--size-4-6);
+}
+
+.zmp-library-header h2 {
+	margin: 0;
+}
+
+.zmp-library-count,
+.zmp-library-empty {
+	color: var(--text-muted);
+	margin-bottom: var(--size-4-4);
+}
+
+.zmp-library-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: var(--size-4-4);
+}
+
+.zmp-library-card {
+	display: flex;
+	gap: var(--size-4-3);
+	padding: var(--size-4-3);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-primary-alt);
+}
+
+.zmp-library-cover {
+	flex: 0 0 96px;
+	height: 128px;
+	border-radius: var(--radius-s);
+	overflow: hidden;
+}
+
+.zmp-library-cover img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.zmp-library-cover-blank {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--background-secondary);
+	color: var(--text-faint);
+	font-size: 2.5em;
+	font-weight: var(--font-bold);
+}
+
+.zmp-library-body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-1);
+	min-width: 0;
+}
+
+.zmp-library-title {
+	font-weight: var(--font-semibold);
+}
+
+.zmp-library-author,
+.zmp-library-facts,
+.zmp-library-path {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.zmp-library-path {
+	color: var(--text-faint);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.zmp-library-blurb {
+	font-size: var(--font-ui-small);
+}
+
+.zmp-library-actions {
+	margin-top: auto;
+	padding-top: var(--size-4-2);
+}
+
+.zmp-panel-question {
+	margin: var(--size-4-1) 0;
+	padding: var(--size-4-1) var(--size-4-2);
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+}
+
+.zmp-panel-question summary {
+	cursor: var(--cursor);
+	font-size: var(--font-ui-small);
+}
+
+.zmp-panel-hint-text {
+	display: flex;
+	gap: var(--size-4-1);
+	font-size: var(--font-ui-small);
+	margin: var(--size-4-1) 0;
+}
+
+.zmp-panel-hint-text p {
+	margin: 0;
+}
+
+.zmp-panel-hint-number {
+	color: var(--text-muted);
+}
+
+.zmp-panel-reveal {
+	margin: var(--size-4-1) 0;
+	font-size: var(--font-ui-smaller);
+}
+
+.zmp-library-links {
+	display: flex;
+	gap: var(--size-4-3);
+	font-size: var(--font-ui-small);
+}
