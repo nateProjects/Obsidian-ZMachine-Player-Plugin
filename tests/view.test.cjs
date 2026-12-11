@@ -87,11 +87,13 @@ test("autosave on close only, when per-turn is off", async () => {
 });
 
 test("a missing dfrotz gives a clear error", async () => {
+  settings.engine = "dfrotz";
   settings.dfrotzPath = "/nonexistent/dfrotz";
   const v = await open();
   await until(() => v.contentEl.querySelector(".zmp-error"), "error");
   assert.match(text(v), /Could not find dfrotz/);
   settings.dfrotzPath = process.env.DFROTZ || "";
+  delete settings.engine;
 });
 
 test("restarting mid-autosave leaks nothing into the new game", async () => {

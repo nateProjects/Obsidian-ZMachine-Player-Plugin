@@ -1,10 +1,11 @@
 import { App, PluginSettingTab, Setting, SettingDefinitionItem, normalizePath } from "obsidian";
 import { execFile } from "child_process";
-import { findDfrotz } from "./session";
+import { EngineId, findDfrotz } from "./session";
 import type ZMachinePlayerPlugin from "./main";
 import type { TranscriptMode } from "./transcript";
 
 export interface ZMachineSettings {
+	engine: EngineId;
 	dfrotzPath: string;
 	savesFolder: string;
 	transcripts: boolean;
@@ -20,6 +21,7 @@ export interface ZMachineSettings {
 }
 
 export const DEFAULT_SETTINGS: ZMachineSettings = {
+	engine: "wasm",
 	dfrotzPath: "",
 	savesFolder: "Interactive Fiction/Saves",
 	transcripts: true,
@@ -39,6 +41,7 @@ export function cleanSettings(stored: unknown): ZMachineSettings {
 	const s: ZMachineSettings = { ...DEFAULT_SETTINGS, ...(typeof stored === "object" && stored ? stored : {}) };
 	s.savesFolder = normalizePath(s.savesFolder?.trim() || DEFAULT_SETTINGS.savesFolder);
 	s.transcriptFolder = normalizePath(s.transcriptFolder?.trim() || DEFAULT_SETTINGS.transcriptFolder);
+	if (!["wasm", "dfrotz"].includes(s.engine)) s.engine = DEFAULT_SETTINGS.engine;
 	if (!["turn", "close", "off"].includes(s.autosave)) s.autosave = DEFAULT_SETTINGS.autosave;
 	if (!["game", "session", "daily"].includes(s.transcriptMode)) s.transcriptMode = DEFAULT_SETTINGS.transcriptMode;
 	s.gameFolder = normalizePath(s.gameFolder?.trim() || DEFAULT_SETTINGS.gameFolder);
@@ -47,8 +50,12 @@ export function cleanSettings(stored: unknown): ZMachineSettings {
 }
 
 const TEXT = {
+	engine:
+		"Built-in runs Bocfel (WebAssembly) inside Obsidian, so nothing else needs installing, and it handles " +
+		"timed input and the upper window better. dfrotz runs your own Frotz install as a separate program. " +
+		"Saves are the same Quetzal files either way.",
 	dfrotz:
-		"The dumb (line-based) build of Frotz. Leave empty to look in the usual places " +
+		"Only used with the dfrotz engine: the dumb (line-based) build of Frotz. Leave empty to look in the usual places " +
 		"(Homebrew, /usr/local/bin, /usr/games). Install it with “brew install frotz” or “apt install frotz”.",
 	warnings: "Frotz warns about harmless bugs in some original Infocom files. Off hides them.",
 	saves: "Vault folder for save files. Each game gets its own subfolder of Quetzal (.qzl) saves.",
@@ -72,6 +79,7 @@ const TEXT = {
 		"can sync saves and transcripts but cannot play, because the plugin needs dfrotz.",
 };
 
+const ENGINE_OPTIONS = { wasm: "Built-in (Bocfel)", dfrotz: "dfrotz (your own install)" };
 const AUTOSAVE_OPTIONS = { turn: "Every turn", close: "When the tab closes", off: "Off" };
 const TRANSCRIPT_OPTIONS = { game: "One note per game", session: "One note per session", daily: "Daily note" };
 
@@ -101,6 +109,12 @@ export class ZMachineSettingTab extends PluginSettingTab {
 				type: "group",
 				heading: "Interpreter",
 				items: [
+					{
+						name: "Engine",
+						desc: TEXT.engine,
+						aliases: ["interpreter", "bocfel", "wasm", "frotz"],
+						control: { type: "dropdown", key: "engine", options: ENGINE_OPTIONS },
+					},
 					{
 						name: "dfrotz path",
 						desc: TEXT.dfrotz,
@@ -222,6 +236,18 @@ export class ZMachineSettingTab extends PluginSettingTab {
 		const settings = this.plugin.settings;
 		const save = () => this.plugin.saveSettings();
 
+		new Setting(containerEl)
+			.setName("Engine")
+			.setDesc(TEXT.engine)
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOptions(ENGINE_OPTIONS)
+					.setValue(settings.engine)
+					.onChange(async (value) => {
+						settings.engine = value as EngineId;
+						await save();
+					}),
+			);
 		this.dfrotzControls(new Setting(containerEl).setName("dfrotz path").setDesc(TEXT.dfrotz));
 
 		new Setting(containerEl)

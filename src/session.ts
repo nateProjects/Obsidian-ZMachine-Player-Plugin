@@ -4,7 +4,8 @@ import { spawn, ChildProcessWithoutNullStreams } from "child_process";
 import { existsSync, mkdirSync, readFileSync } from "fs";
 import { basename, extname, join } from "path";
 import { StoryMetadata, readStoryMetadata } from "./blorb";
-import { GameIdentity, fileGameId, identifyStory } from "./identity";
+import { fileGameId, identifyStory } from "./identity";
+import { AUTOSAVE_FILE, QuietResult, StoryInfo, StorySession } from "./engine";
 import {
 	createStoryParser,
 	needsFullScreen,
@@ -18,37 +19,32 @@ import {
 } from "./storyParser";
 
 export * from "./storyParser";
+export * from "./engine";
+export * from "./wasmSession";
 export * from "./tracker";
 export * from "./mapLayout";
 export * from "./blorb";
 export * from "./identity";
 export * from "./hints";
 
-export interface StoryInfo {
-	/** Lower-case id from the file name ("Border Zone.z5" -> "borderzone"): names the save folder. */
-	catalogId: string;
-	/** Which game this is: found by release and serial when the catalogue knows it, else catalogId. */
-	gameId: string;
-	identifiedBy: GameIdentity["by"];
-	/** Z-machine version from the story header (Blorb included), or 0 if unreadable. */
-	version: number;
-	release?: number;
-	serial?: string;
-	fullScreen: boolean;
-	verbs: { save: string; restore: string };
-	/** The game takes RESTORE at its first prompt, before any ">" (Bureaucracy, Border Zone, Zork Zero). */
-	restoresAtFirstPrompt: boolean;
+export function storyInfo(storyPath: string): StoryInfo {
+	let bytes: Uint8Array | undefined;
+	try {
+		bytes = new Uint8Array(readFileSync(storyPath));
+	} catch {
+		// The session reports the real error when the engine fails to open it.
+	}
+	return storyInfoFromBytes(basename(storyPath, extname(storyPath)), bytes);
 }
 
-export function storyInfo(storyPath: string): StoryInfo {
-	const base = basename(storyPath, extname(storyPath));
+export function storyInfoFromBytes(base: string, bytes: Uint8Array | undefined): StoryInfo {
 	const catalogId = fileGameId(base);
 	let meta: StoryMetadata = { format: "unknown", version: 0 };
 	try {
 		// Blorb files carry the Z-code in a chunk; readStoryMetadata finds its header either way.
-		meta = readStoryMetadata(new Uint8Array(readFileSync(storyPath)));
+		if (bytes) meta = readStoryMetadata(bytes);
 	} catch {
-		// The session reports the real error when dfrotz fails to open it.
+		// Unreadable header: version 0.
 	}
 	const identity = identifyStory(meta, base);
 	return {
@@ -100,19 +96,9 @@ interface QuietDialog {
 	timer: number;
 }
 
-export interface QuietResult {
-	ok: boolean;
-	/** Text the game printed, e.g. "Ok." — shown after a restore. */
-	lines: string[];
-	/** Set when the game asked something unexpected; its events were released to the player. */
-	interrupted?: boolean;
-}
-
-export const AUTOSAVE_FILE = "autosave.qzl";
-
 const isGamePrompt = (e: StoryEvent) => e.t === "prompt" && e.kind === "line" && /^>\s*$/.test(e.text);
 
-export class DfrotzSession {
+export class DfrotzSession implements StorySession {
 	private child: ChildProcessWithoutNullStreams | undefined;
 	private parser: StoryParser;
 	private exited = false;
