@@ -5,6 +5,8 @@
 - **Built-in engine.** Z-Machine Player can now run games itself with Bocfel, a Z-machine interpreter compiled to WebAssembly (through emglken), so nothing else needs installing. It is the new default; the dfrotz engine stays as an option (Settings → Interpreter → Engine). Bocfel gives the real status line in every game and, unlike line-based dfrotz, supports timed input and the upper window.
 - Saves are Quetzal either way: a game saved with one engine can be restored with the other, so switching engines keeps your autosaves.
 - `main.js` grows from about 80 KB to 1.8 MB because the interpreter is inside it.
+- **Map labels:** longer commands no longer end up in the label: "go north", "walk to the north", "north then look" and "n. open door" all draw as "n", and a passage like "climb tree and look" is labelled "climb tree".
+- **Long paragraphs flow again** with the dfrotz engine: rows that dfrotz had wrapped at 255 columns are joined back into one paragraph, so the view wraps them to its own width.
 - Tests run the view against both engines, and check saves in both directions between them.
 
 ## 0.3.2

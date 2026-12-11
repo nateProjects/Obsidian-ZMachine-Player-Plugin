@@ -195,3 +195,11 @@ test("an ordinary game does not restore at a non-'>' first prompt", async () => 
   delete process.env.FAKE_GATE;
   assert.equal(ok, false);
 });
+
+test("rows wrapped at the screen width are joined; real line ends are kept", () => {
+  const { rejoinWrapped } = require("./build/session.cjs");
+  const long = "word ".repeat(49).trim() + " candy"; // 251 characters, as dfrotz wraps at 255
+  assert.ok(long.length >= 240 && long.length <= 255);
+  assert.deepEqual(rejoinWrapped([long, "apple whose fruit is rotten.", "", "Next paragraph."]), [`${long} apple whose fruit is rotten.`, "", "Next paragraph."]);
+  assert.deepEqual(rejoinWrapped(["West of House", "You are here.", "There is a mailbox."]), ["West of House", "You are here.", "There is a mailbox."]);
+});

@@ -79,6 +79,21 @@ const notice = /^(Line-type display|Line numbering|Compression mode)\b/;
 // eslint-disable-next-line no-control-regex -- stripping control characters is the point
 const control = /[\x00-\x08\x0B-\x1F\x7F]/g;
 
+// Interpreters wrap their output at the screen width we ask for (255 columns), so a long paragraph
+// arrives as several rows that stop mid-sentence. A row that close to the limit was wrapped, not ended:
+// join it to the next, so the view can wrap the paragraph to its own width.
+const WRAP_AT = 240;
+export function rejoinWrapped(lines: string[]): string[] {
+	const out: string[] = [];
+	let previousRow = 0;
+	for (const line of lines) {
+		if (previousRow >= WRAP_AT && line.trim() && out.length) out[out.length - 1] += ` ${line.trim()}`;
+		else out.push(line);
+		previousRow = line.length;
+	}
+	return out;
+}
+
 export interface StoryParser {
 	readonly prompt: Prompt | undefined;
 	push(chunk: string): void;
@@ -97,7 +112,7 @@ export function createStoryParser(
 	let text: string[] = [];
 
 	const flushText = () => {
-		if (text.length) emit({ t: "text", lines: text });
+		if (text.length) emit({ t: "text", lines: rejoinWrapped(text) });
 		text = [];
 	};
 

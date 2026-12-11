@@ -27,12 +27,32 @@ export const SHORT_DIRECTION: Record<Direction, string> = {
 	up: "up", down: "down", in: "in", out: "out",
 };
 
-/** "n", "go north", "walk ne", "North." → the direction; anything else → undefined. */
+// Players type more than a bare direction: "go north", "walk to the north", "north then look", "n. open door".
+const CLAUSE_BREAK = /\s*(?:[.;,!]+|\band then\b|\bthen\b|\band\b)\s*/;
+const MOVE_VERBS = new Set(["go", "walk", "run", "head", "move", "travel", "proceed", "climb", "step", "hurry", "sneak"]);
+const FILLER = new Set(["to", "the", "toward", "towards", "back", "please", "now", "again", "quickly", "slowly", "carefully", "quietly"]);
+
+const clauses = (command: string) => command.toLowerCase().split(CLAUSE_BREAK).map((c) => c.trim()).filter(Boolean);
+
+function clauseDirection(clause: string): Direction | undefined {
+	const words = clause.split(/\s+/);
+	if (words.length > 1 && MOVE_VERBS.has(words[0])) words.shift();
+	const rest = words.filter((w) => !FILLER.has(w));
+	return rest.length === 1 ? DIRECTION_WORDS[rest[0]] : undefined;
+}
+
+/** "n", "go north", "walk to the north", "north then look" → the direction; anything else → undefined. */
 export function directionOf(command: string): Direction | undefined {
-	const words = command.toLowerCase().replace(/[.!]+$/, "").trim().split(/\s+/);
-	if (words.length > 1 && ["go", "walk", "run", "head", "climb", "move"].includes(words[0])) words.shift();
-	if (words.length !== 1) return undefined;
-	return DIRECTION_WORDS[words[0]];
+	for (const clause of clauses(command)) {
+		const direction = clauseDirection(clause);
+		if (direction) return direction;
+	}
+	return undefined;
+}
+
+/** What to call a passage that is not a compass move: the first thing typed ("climb tree and look" → "climb tree"). */
+export function moveLabel(command: string): string {
+	return clauses(command)[0] ?? command.trim();
 }
 
 /**
@@ -136,7 +156,7 @@ export class Tracker {
 		const room = fromStatus ?? fromText;
 		if (room) {
 			if (this.room && room !== this.room && command) {
-				result.move = { from: this.room, to: room, direction, command: command.trim() };
+				result.move = { from: this.room, to: room, direction, command: moveLabel(command) };
 			}
 			if (fromText) {
 				const start = lines.findIndex((l) => l.trim() === room);

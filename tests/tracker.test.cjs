@@ -90,3 +90,14 @@ test("tracker follows a live game of Zork I", async () => {
   ]);
   assert.deepEqual(inventory, []);
 });
+
+test("directions are found in longer commands, and passages are labelled by the first thing typed", () => {
+  const { directionOf, moveLabel } = require("./build/session.cjs");
+  for (const [cmd, dir] of [["go north", "north"], ["walk to the north", "north"], ["North please", "north"], ["n then look", "north"],
+    ["n. open door", "north"], ["head back south quickly", "south"], ["open door and go west", "west"], ["climb up", "up"]]) {
+    assert.equal(directionOf(cmd), dir, cmd);
+  }
+  for (const cmd of ["climb tree", "take lamp", "go to sleep", "look north", "open the north door"]) assert.equal(directionOf(cmd), undefined, cmd);
+  assert.equal(moveLabel("climb tree and look"), "climb tree");
+  assert.equal(moveLabel("enter window"), "enter window");
+});
