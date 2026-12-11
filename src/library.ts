@@ -11,7 +11,7 @@ import type ZMachinePlayerPlugin from "./main";
 import { STORY_EXTENSIONS } from "./view";
 import { GameFiles } from "./gameFiles";
 import { INFOCOM_CATALOG } from "./data/infocomCatalog";
-import { HINT_FILES } from "./hints";
+import { HINT_FILES, REMOTE_HINTS } from "./hints";
 import { FREE_HINTS } from "./data/freeHints";
 import { ifdbUrl } from "./identity";
 import { freeGameForFile } from "./freeGames";
@@ -163,7 +163,7 @@ export class LibraryView extends ItemView {
 					saves: saves.filter((s) => !s.auto).length,
 					ifdb: ifdbUrl(catalog),
 					gallery: catalog?.gallery,
-					hints: files.hasHints() ? "note" : HINT_FILES[gameId] || FREE_HINTS[gameId] ? "available" : "none",
+					hints: files.hasHints() ? "note" : HINT_FILES[gameId] || FREE_HINTS[gameId] || REMOTE_HINTS[gameId] ? "available" : "none",
 					feelies: files.feelies().length,
 					cover: files.coverFile(),
 					ifdbId: catalog?.ifdb ?? free?.ifdb,
