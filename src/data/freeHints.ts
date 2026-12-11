@@ -246,4 +246,154 @@ export const FREE_HINTS: Record<string, BundledHintBook> = {
 			},
 		],
 	},
+
+	photopia: {
+		title: "Photopia",
+		credit:
+			"Based on the community's step-by-step solution, rewritten here in new words and checked against the game where possible. " +
+			"These hints only cover how to get through each scene, nothing about the story itself.",
+		sections: [
+			{
+				title: "How the game works",
+				questions: [
+					{
+						q: "The game says it is not understanding me. What are the rules?",
+						hints: [
+							"Photopia is a string of short scenes. Most are over in a handful of moves, and a few need you to do one particular thing.",
+							"There is no ask or tell. Use talk to followed by a person, and pick from the menu that appears.",
+							"If a scene says you are not carrying a compass, you can still move with the command exit.",
+							"If you are stuck in a scene, waiting is often the right move.",
+						],
+					},
+				],
+			},
+			{
+				title: "The early scenes",
+				questions: [
+					{
+						q: "The opening car scene",
+						hints: [
+							"Say no if you are asked about instructions, then just wait a couple of turns. Talking to the driver is optional.",
+						],
+					},
+					{
+						q: "The red planet: how do I find the greenhouse?",
+						hints: [
+							"The layout is different each time you play, so there is no fixed route. Go down the ladder, then wander.",
+							"A clicking sound in your helmet gets louder as you approach the greenhouse.",
+							"Keep your moves simple and write them down, because you will have to walk the route backwards.",
+						],
+					},
+					{
+						q: "The red planet: what do I take, and how do I finish?",
+						hints: [
+							"In the greenhouse ruins, take the undamaged container. That only works in the right place.",
+							"Walk back using the opposite of each direction, in reverse order, until you reach the landing site.",
+							"Then go up to climb into the ship, which ends the scene.",
+						],
+					},
+					{
+						q: "The back yard and the pool",
+						hints: [
+							"Use exit twice to get out of the house, then get in the pool.",
+							"After that, wait and follow the instructions you are given.",
+						],
+					},
+					{
+						q: "The airlock",
+						hints: [
+							"Press the big blue button to open the door, then go down.",
+						],
+					},
+				],
+			},
+			{
+				title: "The undersea castle",
+				questions: [
+					{
+						q: "How do I get out of the castle?",
+						hints: [
+							"The great hall has doorways north and south. North is the keep, with a spiral staircase that stops at the ceiling. Do not use it yet.",
+							"Explore until you find the throne room. Take the pickaxe and the shovel from there, and read what the game says as you take the pickaxe closely.",
+							"Return to the keep and go up the stairs.",
+						],
+					},
+					{
+						q: "What do I do in the dark?",
+						hints: ["Nothing. Wait until it passes."],
+					},
+				],
+			},
+			{
+				title: "The golden beach",
+				questions: [
+					{
+						q: "How do I finish the beach?",
+						hints: [
+							"Stand up first, then pick up the seed pod, the shovel and a gold coin. Other treasure cannot be taken.",
+							"Go north and dig with the shovel. The shovel may break, but you can now take a treasure chest.",
+							"Go north again, then northwest. The platinum seashell stays where it is.",
+						],
+					},
+				],
+			},
+			{
+				title: "Home and school",
+				questions: [
+					{
+						q: "The garage",
+						hints: [
+							"Use exit, then talk to Alley and ask her to come inside.",
+							"Then talk to her again: first about astronaut selection, then about space camp.",
+						],
+					},
+					{
+						q: "Sky blue",
+						hints: [
+							"Take off your spacesuit, go up twice, then down twice.",
+						],
+					},
+					{
+						q: "The school gym",
+						hints: [
+							"Turn off the spotlight, then talk to Alley and ask if she can come to the dance on Friday.",
+						],
+					},
+					{
+						q: "The second car scene",
+						hints: ["Wait, or talk to Alley if you want more of the conversation."],
+					},
+				],
+			},
+			{
+				title: "The forest",
+				questions: [
+					{
+						q: "What needs doing in the forest?",
+						hints: [
+							"Examine the trees first, then wait until the wolf starts whimpering.",
+							"Open the treasure chest and take the dirt, then drop it.",
+							"Talk to the weather man and ask him for some rain.",
+							"Finally give the coin to the weather man.",
+						],
+					},
+				],
+			},
+			{
+				title: "The last scenes",
+				questions: [
+					{
+						q: "Alley's bedroom",
+						hints: [
+							"Talk to Alley and ask where she gets her ideas from. After the long passage of text, turn off the light.",
+						],
+					},
+					{
+						q: "The nursery",
+						hints: ["Do what the game tells you to."],
+					},
+				],
+			},
+		],
+	},
 };
