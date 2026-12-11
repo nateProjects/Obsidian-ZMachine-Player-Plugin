@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
 - **Free games:** Slouching Towards Bedlam (Star C. Foster and Daniel Ravipinto, 2003) replaces Anchorhead, whose file the IF Archive restricts in some places.
 - **Map fix:** a random background line under a room's name (Zork's "You hear in the distance the chirping of a song bird.") could be mistaken for a different room's description and split "Forest Path" into "Forest Path (2)". Such lines are now ignored when telling rooms apart. This was introduced in 0.5.0.
