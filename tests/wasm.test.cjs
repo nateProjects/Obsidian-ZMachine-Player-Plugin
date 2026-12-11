@@ -183,3 +183,17 @@ test("wasm: restores a save made by dfrotz, and dfrotz restores one made by wasm
   const b = await run(DfrotzSession, { dfrotz: dfrotzPath }, ["restore", "from-wasm.qzl", "inventory"], dir);
   assert.match(allText(b), /leaflet/, "dfrotz restored wasm's save");
 });
+
+test("wasm: rows of the upper window below the status line are reported, and cleared when the window closes", () => {
+  const events = [];
+  const session = new WasmSession({ story, saveDirectory: mkdtempSync(join(tmpdir(), "zmp-wasm-")), onEvent: (e) => events.push(e), onExit: () => {} });
+  const row = (n, text) => ({ line: n, content: [{ style: "normal", text }] });
+  session.update({ type: "update", gen: 1,
+    windows: [{ id: 2, type: "buffer" }, { id: 3, type: "grid", top: 0, gridheight: 4 }],
+    content: [{ id: 3, clear: true, lines: [row(0, " Study    Score: 0 "), row(2, "      Let Rome in Tiber melt,"), row(3, "      -- Shakespeare")] }] });
+  assert.deepEqual(events.filter((e) => e.t === "upper").at(-1).lines, ["", "      Let Rome in Tiber melt,", "      -- Shakespeare"]);
+  assert.match(events.filter((e) => e.t === "status").at(-1).text, /^Study\s+Score: 0$/);
+  // Window shrinks back to the status line: the box is gone.
+  session.update({ type: "update", gen: 2, windows: [{ id: 2, type: "buffer" }, { id: 3, type: "grid", top: 0, gridheight: 1 }] });
+  assert.deepEqual(events.filter((e) => e.t === "upper").at(-1).lines, []);
+});

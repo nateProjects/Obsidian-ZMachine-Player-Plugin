@@ -119,12 +119,88 @@ export interface TurnResult {
 	description?: string[];
 }
 
-/** Keeps the current room across turns and reports moves between rooms. */
+const OPPOSITE: Record<Direction, Direction> = {
+	north: "south", south: "north", east: "west", west: "east",
+	northeast: "southwest", southwest: "northeast", northwest: "southeast", southeast: "northwest",
+	up: "down", down: "up", in: "out", out: "in",
+};
+
+/** How alike two room descriptions are, 0 to 1, by the words they share (state changes alter only a few words). */
+function similarity(a: string, b: string) {
+	const words = (t: string) => new Set(t.toLowerCase().match(/[a-z']+/g) ?? []);
+	const x = words(a);
+	const y = words(b);
+	if (!x.size || !y.size) return 1;
+	let shared = 0;
+	for (const w of x) if (y.has(w)) shared++;
+	return shared / (x.size + y.size - shared);
+}
+
+interface RoomInstance {
+	label: string;
+	/** The first line of the room's description, which rarely changes with the state of the game. */
+	text?: string;
+}
+
+export const DARK_ROOM = "Dark room";
+
+/**
+ * Keeps the current room across turns and reports moves between rooms.
+ *
+ * Games reuse a name for different places (Zork's forests and mazes). Where the same name turns up
+ * by a path not walked before, with a clearly different description, it is a new place and is
+ * labelled "Forest (2)". Identical names and descriptions are taken to be one room: the game
+ * gives nothing else to tell them apart.
+ */
 export class Tracker {
-	room: string | undefined;
+	/** The current room as drawn and linked: "Forest (2)". */
+	label: string | undefined;
+	/** The current room's name as the game prints it: "Forest". */
+	raw: string | undefined;
+	private instances = new Map<string, RoomInstance[]>();
+	private edges = new Map<string, string>();
 
 	constructor(room?: string) {
 		this.room = room;
+	}
+
+	get room() {
+		return this.label;
+	}
+	set room(name: string | undefined) {
+		this.label = name;
+		this.raw = name?.replace(/ \(\d+\)$/, "");
+	}
+
+	private resolve(raw: string, key: string | undefined, direction: Direction | undefined, description?: string): string {
+		const from = this.label;
+		const edge = from && key ? `${from}|${key}` : undefined;
+		const known = edge ? this.edges.get(edge) : undefined;
+		if (known && known.replace(/ \(\d+\)$/, "") === raw) return known;
+
+		const list = this.instances.get(raw) ?? [];
+		const text = description;
+		let chosen: RoomInstance | undefined;
+		if (!list.length) {
+			chosen = { label: raw, text };
+			list.push(chosen);
+		} else {
+			const alike = text ? list.filter((i) => !i.text || similarity(i.text, text) >= 0.6) : list;
+			if (!alike.length) {
+				chosen = { label: `${raw} (${list.length + 1})`, text };
+				list.push(chosen);
+			} else if (alike.length === 1) {
+				chosen = alike[0];
+			} else {
+				// Several rooms with this name and description: prefer the one whose way back is the room we came from.
+				const back = direction ? OPPOSITE[direction] : undefined;
+				chosen = alike.find((i) => from && back && this.edges.get(`${i.label}|${back}`) === from) ?? alike[0];
+			}
+			if (chosen && !chosen.text && text) chosen.text = text;
+		}
+		this.instances.set(raw, list);
+		if (edge) this.edges.set(edge, chosen.label);
+		return chosen.label;
 	}
 
 	/**
@@ -139,6 +215,7 @@ export class Tracker {
 			return result;
 		}
 		const direction = directionOf(command);
+		const key = command ? (direction ?? moveLabel(command)) : undefined;
 		const fromStatus = status ? roomFromStatus(status) : undefined;
 		let fromText: string | undefined;
 		if (!command) {
@@ -153,23 +230,35 @@ export class Tracker {
 				if (!lines[at + 1]?.trim()) fromText = undefined;
 			}
 		}
-		const room = fromStatus ?? fromText;
-		if (room) {
-			if (this.room && room !== this.room && command) {
-				result.move = { from: this.room, to: room, direction, command: moveLabel(command) };
+		const raw = fromStatus ?? fromText;
+		let description: string[] | undefined;
+		if (fromText) {
+			const start = lines.findIndex((l) => l.trim() === fromText);
+			const after = lines.slice(start + 1);
+			const end = after.findIndex((l) => !l.trim());
+			description = (end < 0 ? after : after.slice(0, end)).map((l) => l.trim()).filter(Boolean);
+		}
+		const first = description?.[0];
+		if (raw) {
+			// The same name again after a move needs the game to have printed the room: a refusal ("You can't go
+			// that way.") leaves the status line unchanged and prints no heading.
+			const sameName = raw === this.raw;
+			const moved = !sameName || (Boolean(direction) && Boolean(fromText));
+			const label = !moved && this.label ? this.label : this.resolve(raw, key, direction, first);
+			if (this.label && label !== this.label && command) {
+				result.move = { from: this.label, to: label, direction, command: moveLabel(command) };
 			}
-			if (fromText) {
-				const start = lines.findIndex((l) => l.trim() === room);
-				const after = lines.slice(start + 1);
-				const end = after.findIndex((l) => !l.trim());
-				const description = (end < 0 ? after : after.slice(0, end)).map((l) => l.trim()).filter(Boolean);
-				if (description.length) result.description = description;
+			if (description?.length) result.description = description;
+			this.label = label;
+			this.raw = raw;
+		} else if (direction && lines.some((l) => /pitch black|too dark|dark place/i.test(l))) {
+			// A move into the dark: no room name to draw, so it becomes a "Dark room" of its own.
+			const label = this.resolve(DARK_ROOM, key, direction);
+			if (this.label && label !== this.label) {
+				result.move = { from: this.label, to: label, direction, command: moveLabel(command) };
 			}
-			this.room = room;
-		} else if (direction) {
-			// Moved somewhere with no heading (a dark room, a death, a refusal we cannot tell apart).
-			// Forget the room rather than draw a wrong passage.
-			if (lines.some((l) => /pitch black|too dark/i.test(l))) this.room = undefined;
+			this.label = label;
+			this.raw = DARK_ROOM;
 		}
 		result.room = this.room;
 		return result;

@@ -47,6 +47,8 @@ export class StoryView extends FileView {
 	private transcript: TranscriptWriter | undefined;
 	private saveDirectory = "";
 	private statusEl!: HTMLElement;
+	private upperEl!: HTMLElement;
+	private engineName = "";
 	private scrollEl!: HTMLElement;
 	private logEl!: HTMLElement;
 	private promptEl!: HTMLElement;
@@ -101,6 +103,8 @@ export class StoryView extends FileView {
 		this.contentEl.addClass("zmp-view");
 		this.statusEl = this.contentEl.createDiv({ cls: "zmp-status" });
 		this.statusEl.hide();
+		this.upperEl = this.contentEl.createDiv({ cls: "zmp-upper" });
+		this.upperEl.hide();
 		this.scrollEl = this.contentEl.createDiv({ cls: "zmp-scroll" });
 		this.scrollEl.setAttr("role", "log");
 		this.scrollEl.setAttr("aria-live", "polite");
@@ -159,6 +163,7 @@ export class StoryView extends FileView {
 
 	onPaneMenu(menu: Menu, source: string) {
 		super.onPaneMenu(menu, source);
+		menu.addItem((item) => item.setTitle(`Interpreter: ${this.engineName}`).setIcon("cpu").setDisabled(true));
 		menu.addItem((item) => item.setTitle("Start over").setIcon("rotate-ccw").onClick(() => this.restart(true)));
 		menu.addItem((item) => item.setTitle("Save game…").setIcon("save").onClick(() => this.saveAs()));
 		menu.addItem((item) => item.setTitle("Restore a save…").setIcon("history").onClick(() => this.openRestoreList()));
@@ -208,7 +213,7 @@ export class StoryView extends FileView {
 	/** Hint questions about the current room or what the player carries ([] without a hints note). */
 	async hintsHere(): Promise<HintQuestion[]> {
 		const questions = (await this.gameFiles?.readHints()) ?? [];
-		return hintsForHere(questions, this.tracker.room, this.inventory?.items ?? []);
+		return hintsForHere(questions, this.tracker.raw, this.inventory?.items ?? []);
 	}
 
 	openHints() {
@@ -256,6 +261,9 @@ export class StoryView extends FileView {
 					})
 				: new WasmSession({ story, saveDirectory: this.saveDirectory, ...events });
 		this.session = session;
+		this.engineName = settings.engine === "dfrotz" ? "dfrotz" : "built-in (Bocfel)";
+		this.statusEl.title = `Interpreter: ${this.engineName}`;
+		this.addLine("zmp-notice", `Interpreter: ${this.engineName}`);
 		this.transcript = settings.transcripts
 			? new TranscriptWriter(this.app, settings.transcriptFolder, file.basename, settings.transcriptMode)
 			: undefined;
@@ -301,6 +309,8 @@ export class StoryView extends FileView {
 		this.realStatus = false;
 		this.statusEl.empty();
 		this.statusEl.hide();
+		this.upperEl.empty();
+		this.upperEl.hide();
 		this.prompt = undefined;
 		this.promptEl.setText("");
 		this.turnsSinceSave = 0;
@@ -519,6 +529,9 @@ export class StoryView extends FileView {
 			case "status":
 				if (event.text.trim()) this.showStatus(event.text, true);
 				break;
+			case "upper":
+				this.showUpper(event.lines);
+				break;
 			case "text":
 				// While resuming, the game's start-up text would repeat what the snapshot shows.
 				if (this.heldText) this.heldText.push(event.lines);
@@ -659,6 +672,16 @@ export class StoryView extends FileView {
 		this.statusEl.empty();
 		for (const part of text.trim().split(/\s{2,}/).filter(Boolean)) this.statusEl.createSpan({ text: part });
 		this.statusEl.toggle(Boolean(text.trim()));
+	}
+
+	/** The game's own upper window (a menu, a boxed quote): shown as fixed-width rows above the story. */
+	private showUpper(lines: string[]) {
+		this.upperEl.empty();
+		// Games place text by column on a 255-wide screen; drop the indent every row shares.
+		const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.length - l.trimStart().length));
+		const shown = lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0));
+		if (lines.length) this.upperEl.createEl("pre", { text: shown.join("\n") });
+		this.upperEl.toggle(lines.length > 0);
 	}
 
 	async openTranscript() {

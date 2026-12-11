@@ -70,12 +70,21 @@ interface GlkPara {
 }
 interface GlkContent {
 	id: number;
+	clear?: boolean;
 	text?: GlkPara[];
 	lines?: { line: number; content?: (GlkRun | string)[] }[];
 }
 interface GlkWindow {
 	id: number;
 	type: string;
+	gridheight?: number;
+	top?: number;
+}
+/** An upper (grid) window: the status line, and in many games menus and boxed quotes below it. */
+interface Grid {
+	top: number;
+	height: number;
+	lines: string[];
 }
 interface GlkInput {
 	id: number;
@@ -147,6 +156,8 @@ export class WasmSession implements StorySession {
 	private waiting = false;
 	private timer: number | undefined;
 	private bufferId: number | undefined;
+	private grids = new Map<number, Grid>();
+	private lastUpper = "";
 	/** The unfinished line of the story window: either text still being written, or the prompt. */
 	private open: string | undefined;
 	private current: Prompt | undefined;
@@ -291,8 +302,19 @@ export class WasmSession implements StorySession {
 		if (data.type !== "update") return;
 		this.gen = data.gen;
 
+		if (data.windows) {
+			const open = new Set(data.windows.map((w) => w.id));
+			for (const id of this.grids.keys()) if (!open.has(id)) this.grids.delete(id);
+		}
 		for (const win of data.windows ?? []) {
 			if (win.type === "buffer" && this.bufferId === undefined) this.bufferId = win.id;
+			if (win.type === "grid") {
+				const grid = this.grids.get(win.id) ?? { top: 0, height: 0, lines: [] };
+				grid.top = win.top ?? grid.top;
+				grid.height = win.gridheight ?? grid.height;
+				grid.lines.length = Math.min(grid.lines.length, grid.height);
+				this.grids.set(win.id, grid);
+			}
 		}
 
 		// Story text: paragraphs, where `append` continues the previous line.
@@ -304,7 +326,12 @@ export class WasmSession implements StorySession {
 				if (content.id === this.bufferId) this.addParagraphs(content.text, lines);
 			}
 			if (content.lines) {
-				// The first row of the upper window is the status line (rows below it are not shown).
+				const grid = this.grids.get(content.id);
+				if (grid) {
+					if (content.clear) grid.lines = [];
+					for (const l of content.lines) grid.lines[l.line] = runsText(l.content, false).replace(control, "").replace(/\s+$/, "");
+				}
+				// The first row of the upper window is the status line.
 				const first = content.lines.find((l) => l.line === 0);
 				if (first) {
 					status = runsText(first.content, false).replace(control, "").replace(/\s+$/, "").replace(/^\s+/, "");
@@ -317,6 +344,7 @@ export class WasmSession implements StorySession {
 
 		if (lines.length) this.emit({ t: "text", lines });
 		if (status !== undefined) this.emitStatus(status);
+		this.emitUpper();
 
 		if (data.specialinput) {
 			this.handleFilePrompt(data.specialinput);
@@ -342,6 +370,19 @@ export class WasmSession implements StorySession {
 				this.open += text;
 			}
 		}
+	}
+
+	/** Everything in the upper windows below the first row (the status line), top to bottom. */
+	private emitUpper() {
+		const rows: string[] = [];
+		const visible = [...this.grids.values()].filter((g) => g.height > 0).sort((a, b) => a.top - b.top);
+		for (const grid of visible) for (let i = 0; i < grid.height; i++) rows.push(grid.lines[i] ?? "");
+		const lines = rows.slice(1);
+		while (lines.length && !lines[lines.length - 1]) lines.pop();
+		const key = lines.join("\n");
+		if (key === this.lastUpper) return;
+		this.lastUpper = key;
+		this.options.onEvent({ t: "upper", lines });
 	}
 
 	private emitStatus(text: string) {

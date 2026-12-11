@@ -99,9 +99,10 @@ To delete saves, delete the files in the game's save folder. They show in Obsidi
 - **Game notes**: the ✎ button opens `<game> notes.md`, with a section for puzzles and a folded hint callout you can copy.
 - **Story panel** ("Open story panel" in the command palette): your location, what you carried the last time you typed INVENTORY, and buttons for the map, notes, transcript, save and restore. The panel never types INVENTORY for you: in most games that uses a turn.
 - **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description. For Infocom games, **Get cover** downloads the box art from [IFDB](https://ifdb.org) into the game's folder (only when you ask; nothing is bundled), and **Get missing covers** does the lot.
+- **Free games.** **Add free games…** (in the library, or the command palette) downloads ten free Z-machine classics (Photopia, Curses, Jigsaw, Spider and Web, Shade, Anchorhead, Savoir-Faire, Lost Pig, Endless, Nameless and Weird City Interloper) from the IF Archive into your games folder. Each is fetched only when you choose it. The archive is closed to some countries; if a download fails, the notice points you to the game's IFDB page.
 - **Games folder.** Story files can live anywhere in the vault. If you'd like one place for them, **Create games folder** (a button in the library, or a command) makes `Interactive Fiction/Games`; change the name under Settings → Library.
 
-Rooms are recognised by the game's room headings (a short title line such as "West of House"), or by the status line with Frotz 2.55+. Two different rooms with the same name, such as Zork's mazes and forests, share one card.
+Rooms are recognised by the game's room headings (a short title line such as "West of House"), or by the status line with Frotz 2.55+. Rooms that share a name are told apart when their descriptions clearly differ or you reach them by a new path ("Forest", "Forest (2)"); rooms with identical names and descriptions, such as Zork's mazes, share one card. A move into the dark is drawn as a "Dark room".
 
 ![The Canvas map drawn while playing Zork I](images/5-map.png)
 
@@ -114,7 +115,7 @@ Rooms are recognised by the game's room headings (a short title line such as "We
 
 The hint books and feelies are Activision's copyright, so the plugin includes neither.
 
-**Network use:** the plugin goes online only when you ask: "Get hints" fetches one file from `raw.githubusercontent.com`, and "Get cover" fetches one record and one picture from `ifdb.org`. Everything else works offline.
+**Network use:** the plugin goes online only when you ask: "Get hints" fetches one file from `raw.githubusercontent.com`, "Get cover" fetches one record and one picture from `ifdb.org`, and "Add free games" fetches the games you choose from `ifarchive.org`. Everything else works offline.
 
 Infocom games are recognised by the release and serial number inside the story file (164 releases of 34 games), so a renamed file still gets the right title, hints and links.
 
@@ -143,7 +144,7 @@ Story files and saves are not Markdown, so:
 
 ## Games that only partly work
 
-Version 6 games (Zork Zero, Shogun, Journey, Arthur) show text only. Beyond Zork, Border Zone, Bureaucracy and Seastalker use full-screen menus or real-time input. The built-in engine runs timed input, but this view shows only the game's text and one status row, not a game's full-screen upper window, so those games are only partly playable. The plugin warns when you open one of these. Running on phones and tablets is planned.
+Version 6 games (Zork Zero, Shogun, Journey, Arthur) show text only. Beyond Zork, Border Zone, Bureaucracy and Seastalker use full-screen menus or real-time input. The built-in engine runs timed input and shows a game's upper window (boxed quotes, menu rows) as fixed-width text above the story, but it doesn't redraw a whole screen in place, so those games are only partly playable. The plugin warns when you open one of these. Running on phones and tablets is planned.
 
 ## Development
 

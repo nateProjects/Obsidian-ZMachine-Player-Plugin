@@ -13,6 +13,7 @@ import { GameFiles } from "./gameFiles";
 import { INFOCOM_CATALOG } from "./data/infocomCatalog";
 import { HINT_FILES } from "./hints";
 import { ifdbUrl } from "./identity";
+import { freeGameForFile } from "./freeGames";
 
 export const VIEW_TYPE_LIBRARY = "z-machine-library";
 
@@ -32,6 +33,7 @@ interface LibraryEntry {
 	/** A cover saved in the game's folder (downloaded from IFDB), when the story file has none of its own. */
 	cover?: TFile;
 	ifdbId?: string;
+	author?: string;
 	files: GameFiles;
 }
 
@@ -66,7 +68,10 @@ export class LibraryView extends ItemView {
 		const isStory = (f: unknown) => f instanceof TFile && STORY_EXTENSIONS.includes(f.extension.toLowerCase());
 		this.registerEvent(this.app.vault.on("create", (f) => isStory(f) && this.refreshSoon()));
 		this.registerEvent(this.app.vault.on("delete", (f) => isStory(f) && this.refreshSoon()));
-		this.registerEvent(this.app.vault.on("rename", (f) => isStory(f) && this.refreshSoon()));
+		this.registerEvent(this.app.vault.on("rename", (f) => (isStory(f) || f instanceof TFolder) && this.refreshSoon()));
+		const isGamesFolder = (f: unknown) => f instanceof TFolder && f.path.toLowerCase() === this.plugin.settings.storyFolder.toLowerCase();
+		this.registerEvent(this.app.vault.on("create", (f) => isGamesFolder(f) && this.refreshSoon()));
+		this.registerEvent(this.app.vault.on("delete", (f) => isGamesFolder(f) && this.refreshSoon()));
 		await this.refresh();
 	}
 
@@ -91,12 +96,14 @@ export class LibraryView extends ItemView {
 			text: entries.length === 1 ? "1 story in this vault" : `${entries.length} stories in this vault`,
 		});
 		const folder = this.plugin.settings.storyFolder;
-		const folderMissing = !(this.app.vault.getAbstractFileByPath(folder) instanceof TFolder);
+		const folderMissing = !this.storyFolderExists(folder);
 		const tools = header.createDiv({ cls: "zmp-library-tools" });
 		if (folderMissing) {
 			const create = tools.createEl("button", { text: "Create games folder" });
 			create.onclick = () => void this.plugin.createStoryFolder().then(() => this.refresh());
 		}
+		const free = tools.createEl("button", { text: "Add free games…" });
+		free.onclick = () => this.plugin.openFreeGames();
 		const missing = entries.filter((e) => !e.meta.cover && !e.cover && e.ifdbId);
 		if (missing.length) {
 			const covers = tools.createEl("button", {
@@ -118,6 +125,12 @@ export class LibraryView extends ItemView {
 		for (const entry of entries) this.card(grid, entry);
 	}
 
+	/** True if the games folder is there, however its capitals were typed. */
+	private storyFolderExists(folder: string) {
+		const want = folder.toLowerCase();
+		return this.app.vault.getAllLoadedFiles().some((f) => f instanceof TFolder && f.path.toLowerCase() === want);
+	}
+
 	private async loadEntries(): Promise<LibraryEntry[]> {
 		const adapter = this.app.vault.adapter;
 		const base = adapter instanceof FileSystemAdapter ? adapter.getBasePath() : undefined;
@@ -136,12 +149,14 @@ export class LibraryView extends ItemView {
 				const saves = base ? listSaves(join(base, this.plugin.settings.savesFolder, catalogId || "story")) : [];
 				const files = new GameFiles(this.app, { root: this.plugin.settings.gameFolder, game: file.basename, map: false, roomNotes: false });
 				const catalog = INFOCOM_CATALOG[gameId];
+				const free = freeGameForFile(file.name);
 				return {
 					file,
 					catalogId,
 					gameId,
 					meta,
-					title: meta.title ?? INFOCOM_TITLES[gameId] ?? prettify(file.basename),
+					title: meta.title ?? INFOCOM_TITLES[gameId] ?? free?.title ?? prettify(file.basename),
+					author: meta.author ?? free?.author,
 					blurb: meta.headline ?? meta.description ?? INFOCOM_DESCRIPTIONS[gameId],
 					lastPlayed: saves.length ? Math.max(...saves.map((s) => s.mtime)) : undefined,
 					saves: saves.filter((s) => !s.auto).length,
@@ -150,7 +165,7 @@ export class LibraryView extends ItemView {
 					hints: files.hasHints() ? "note" : HINT_FILES[gameId] ? "available" : "none",
 					feelies: files.feelies().length,
 					cover: files.coverFile(),
-					ifdbId: catalog?.ifdb,
+					ifdbId: catalog?.ifdb ?? free?.ifdb,
 					files,
 				};
 			}),
@@ -174,7 +189,7 @@ export class LibraryView extends ItemView {
 
 		const body = card.createDiv({ cls: "zmp-library-body" });
 		body.createDiv({ cls: "zmp-library-title", text: entry.title });
-		const byline = [entry.meta.author, entry.meta.firstPublished].filter(Boolean).join(", ");
+		const byline = [entry.author, entry.meta.firstPublished].filter(Boolean).join(", ");
 		if (byline) body.createDiv({ cls: "zmp-library-author", text: byline });
 		if (entry.blurb) body.createDiv({ cls: "zmp-library-blurb", text: entry.blurb });
 

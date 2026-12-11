@@ -8,7 +8,9 @@ export type StoryEvent =
 	| { t: "status"; text: string }
 	| { t: "text"; lines: string[] }
 	| { t: "prompt"; kind: PromptKind; text: string }
-	| { t: "echo"; text: string };
+	| { t: "echo"; text: string }
+	/** The rows of the game's upper window below its status line (menus, quote boxes), replacing the last set. */
+	| { t: "upper"; lines: string[] };
 
 export type PromptKind = "line" | "key";
 

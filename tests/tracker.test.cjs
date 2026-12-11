@@ -101,3 +101,38 @@ test("directions are found in longer commands, and passages are labelled by the 
   assert.equal(moveLabel("climb tree and look"), "climb tree");
   assert.equal(moveLabel("enter window"), "enter window");
 });
+
+test("rooms that share a name are told apart by description and by the way you came", () => {
+  const { Tracker } = require("./build/session.cjs");
+  const one = ["Forest", "This is a forest, with trees in all directions. To the east, there appears to be sunlight.", ""];
+  const two = ["Forest", "This is a dimly lit forest, with large trees all around.", ""];
+  const t = new Tracker("Forest Path");
+  assert.equal(t.turn("e", one).room, "Forest");
+  const m = t.turn("n", two);
+  assert.equal(m.room, "Forest (2)");
+  assert.deepEqual([m.move.from, m.move.to], ["Forest", "Forest (2)"]);
+  assert.equal(t.raw, "Forest");
+  assert.equal(t.turn("s", one).room, "Forest", "back to the first");
+  assert.equal(t.turn("n", ["Forest"]).room, "Forest (2)", "a path walked before leads to the same place, even in brief mode");
+  // A refusal prints no heading, so the status line staying put is not a move.
+  const refused = t.turn("w", ["You can't go that way."], "Forest        Score: 0  Moves: 9");
+  assert.equal(refused.move, undefined);
+  assert.equal(refused.room, "Forest (2)");
+  // Same room, description changed a little by the game's state: still one room.
+  const k = new Tracker("Living Room");
+  const kitchen = (w) => ["Kitchen", `You are in the kitchen of the white house. A passage leads west and a dark staircase leads up. The window is ${w}.`, ""];
+  assert.equal(k.turn("e", kitchen("slightly ajar")).room, "Kitchen");
+  k.turn("w", ["Living Room", "You are in the living room.", ""]);
+  assert.equal(k.turn("e", kitchen("open")).room, "Kitchen");
+});
+
+test("a move into the dark is drawn as a Dark room, and the way out leaves from it", () => {
+  const { Tracker } = require("./build/session.cjs");
+  const t = new Tracker("Cellar");
+  const into = t.turn("n", ["It is pitch black. You are likely to be eaten by a grue."]);
+  assert.equal(into.room, "Dark room");
+  assert.deepEqual([into.move.from, into.move.to, into.move.direction], ["Cellar", "Dark room", "north"]);
+  const out = t.turn("n", ["Troll Room", "This is a small room with passages to the east and south.", ""]);
+  assert.deepEqual([out.move.from, out.move.to], ["Dark room", "Troll Room"]);
+  assert.equal(t.turn("look", ["Troll Room", "This is a small room with passages to the east and south.", ""]).move, undefined);
+});
