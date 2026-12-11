@@ -147,8 +147,8 @@ export class LibraryView extends ItemView {
 				const catalogId = info?.catalogId ?? file.basename.toLowerCase();
 				const gameId = info?.gameId ?? catalogId;
 				const saves = base ? listSaves(join(base, this.plugin.settings.savesFolder, catalogId || "story")) : [];
-				const files = new GameFiles(this.app, { root: this.plugin.settings.gameFolder, game: file.basename, map: false, roomNotes: false });
 				const catalog = INFOCOM_CATALOG[gameId];
+				const files = new GameFiles(this.app, { root: this.plugin.settings.gameFolder, game: file.basename, map: false, roomNotes: false, gameId, catalog });
 				const free = freeGameForFile(file.name);
 				return {
 					file,
@@ -189,6 +189,12 @@ export class LibraryView extends ItemView {
 
 		const body = card.createDiv({ cls: "zmp-library-body" });
 		body.createDiv({ cls: "zmp-library-title", text: entry.title });
+		if (entry.hints !== "none" || entry.feelies) {
+			const badges = body.createDiv({ cls: "zmp-library-badges" });
+			if (entry.hints === "note") badges.createSpan({ cls: "zmp-badge zmp-badge-on", text: "Hints saved" });
+			else if (entry.hints === "available") badges.createSpan({ cls: "zmp-badge", text: "Hints available" });
+			if (entry.feelies) badges.createSpan({ cls: "zmp-badge zmp-badge-on", text: entry.feelies === 1 ? "1 feelie" : `${entry.feelies} feelies` });
+		}
 		const byline = [entry.author, entry.meta.firstPublished].filter(Boolean).join(", ");
 		if (byline) body.createDiv({ cls: "zmp-library-author", text: byline });
 		if (entry.blurb) body.createDiv({ cls: "zmp-library-blurb", text: entry.blurb });
@@ -198,9 +204,6 @@ export class LibraryView extends ItemView {
 		if (entry.meta.release) facts.push(`release ${entry.meta.release}`);
 		facts.push(entry.lastPlayed ? `played ${window.moment(entry.lastPlayed).fromNow()}` : "not played yet");
 		if (entry.saves) facts.push(entry.saves === 1 ? "1 save" : `${entry.saves} saves`);
-		if (entry.hints === "note") facts.push("hints");
-		else if (entry.hints === "available") facts.push("hints available");
-		if (entry.feelies) facts.push(entry.feelies === 1 ? "1 feelie" : `${entry.feelies} feelies`);
 		body.createDiv({ cls: "zmp-library-facts", text: facts.join(" · ") });
 		if (entry.ifdb || entry.gallery) {
 			const links = body.createDiv({ cls: "zmp-library-links" });
@@ -212,6 +215,13 @@ export class LibraryView extends ItemView {
 		const actions = body.createDiv({ cls: "zmp-library-actions" });
 		const play = actions.createEl("button", { text: entry.lastPlayed ? "Continue" : "Play", cls: "mod-cta" });
 		play.onclick = () => void this.plugin.playStory(entry.file);
+		if (entry.hints !== "none") {
+			const hints = actions.createEl("button", { text: entry.hints === "note" ? "Open hints" : "Get hints" });
+			hints.onclick = () => {
+				hints.disabled = true;
+				void entry.files.openHints().then(() => this.refresh());
+			};
+		}
 		if (!entry.meta.cover && !entry.cover && entry.ifdbId) {
 			const get = actions.createEl("button", { text: "Get cover" });
 			get.onclick = () => {

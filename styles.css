@@ -377,3 +377,23 @@
 	font-size: var(--font-ui-small);
 	white-space: nowrap;
 }
+
+.zmp-library-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-1);
+	margin: var(--size-2-1) 0;
+}
+
+.zmp-badge {
+	padding: 0 var(--size-4-2);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.zmp-badge-on {
+	border-color: var(--interactive-accent);
+	color: var(--interactive-accent);
+}
