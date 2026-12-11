@@ -136,3 +136,14 @@ test("a move into the dark is drawn as a Dark room, and the way out leaves from 
   assert.deepEqual([out.move.from, out.move.to], ["Dark room", "Troll Room"]);
   assert.equal(t.turn("look", ["Troll Room", "This is a small room with passages to the east and south.", ""]).move, undefined);
 });
+
+test("a random ambient line under a room's name does not make it a different room", () => {
+  const { Tracker } = require("./build/session.cjs");
+  const t = new Tracker("North of House");
+  const path = ["Forest Path", "This is a path winding through a dimly lit forest. The path heads north-south here.", ""];
+  assert.equal(t.turn("n", path).room, "Forest Path");
+  t.turn("climb tree", ["Up a Tree", "You are about 10 feet above the ground nestled among some large branches.", ""]);
+  const back = t.turn("d", ["Forest Path", "You hear in the distance the chirping of a song bird.", ""]);
+  assert.equal(back.room, "Forest Path");
+  assert.deepEqual([back.move.from, back.move.to], ["Up a Tree", "Forest Path"]);
+});

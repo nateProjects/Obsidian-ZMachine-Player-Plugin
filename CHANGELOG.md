@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Free games:** Slouching Towards Bedlam (Star C. Foster and Daniel Ravipinto, 2003) replaces Anchorhead, whose file the IF Archive restricts in some places.
+- **Map fix:** a random background line under a room's name (Zork's "You hear in the distance the chirping of a song bird.") could be mistaken for a different room's description and split "Forest Path" into "Forest Path (2)". Such lines are now ignored when telling rooms apart. This was introduced in 0.5.0.
+- **Library:** each card now shows **Hints available** / **Hints saved** and feelies as badges under the title, with a **Get hints** / **Open hints** button, instead of a word in the small print.
+
 ## 0.5.0
 
 - **Free games.** **Add free games…** (a button in the library, and a command) offers ten well-loved Z-machine games that their authors give away: Photopia, Curses, Jigsaw, Spider and Web, Shade, Anchorhead, Savoir-Faire, Lost Pig, Endless, Nameless and Weird City Interloper. Each downloads from the IF Archive into your games folder only when you choose it, and nothing is bundled. Their covers can then be fetched like the Infocom ones. The IF Archive is closed to some countries, and Anchorhead's file is restricted from some places; the plugin says so and links the game's IFDB page.

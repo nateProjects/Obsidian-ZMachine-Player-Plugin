@@ -136,6 +136,14 @@ function similarity(a: string, b: string) {
 	return shared / (x.size + y.size - shared);
 }
 
+// Random background lines that games print under a room's name ("You hear in the distance the chirping of a
+// song bird.") are not part of its description and must not make it look like another room.
+const AMBIENT = /^(you (can )?(hear|feel|smell|notice|sense)\b|in the distance\b|somewhere\b|from (somewhere|afar|far)\b|a (distant|faint|soft|low)\b)/i;
+
+/** True if the line reads like a room description we can compare, not a one-off message. */
+const isDescription = (line: string | undefined): line is string =>
+	Boolean(line) && !AMBIENT.test(line!.trim()) && line!.trim().split(/\s+/).length >= 6;
+
 interface RoomInstance {
 	label: string;
 	/** The first line of the room's description, which rarely changes with the state of the game. */
@@ -179,7 +187,7 @@ export class Tracker {
 		if (known && known.replace(/ \(\d+\)$/, "") === raw) return known;
 
 		const list = this.instances.get(raw) ?? [];
-		const text = description;
+		const text = isDescription(description) ? description : undefined;
 		let chosen: RoomInstance | undefined;
 		if (!list.length) {
 			chosen = { label: raw, text };

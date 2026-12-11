@@ -22,7 +22,7 @@ export const FREE_GAMES: FreeGame[] = [
 	{ title: "Jigsaw", author: "Graham Nelson", year: 1995, file: "Jigsaw.z8", ifdb: "28uhmejlntcbccqm", blurb: "Travel through the twentieth century on one New Year's Eve, gathering pieces of a puzzle." },
 	{ title: "Spider and Web", author: "Andrew Plotkin", year: 1998, file: "Tangle.z5", ifdb: "2xyccw3pe0uovfad", blurb: "A spy is interrogated and tells a story you can't quite trust. A classic of clever design." },
 	{ title: "Shade", author: "Andrew Plotkin", year: 2000, file: "shade.z5", ifdb: "hsfc7fnl40k4a30q", blurb: "A short, unsettling story that starts with a very ordinary apartment." },
-	{ title: "Anchorhead", author: "Michael Gentry", year: 1998, file: "anchor.z8", ifdb: "op0uw1gn1tjqmjt7", blurb: "A long Lovecraftian horror in a gloomy New England town." },
+	{ title: "Slouching Towards Bedlam", author: "Star C. Foster and Daniel Ravipinto", year: 2003, file: "bedlam.z5", ifdb: "032krqe6bjn5au78", blurb: "A gothic steampunk mystery where a curse of too many words has gripped a Victorian asylum town." },
 	{ title: "Savoir-Faire", author: "Emily Short", year: 2002, file: "Savoir-Faire.zblorb", ifdb: "p0cizeb3kiwzlm2p", blurb: "A charming puzzle game about a magician's family, where objects are linked by sympathetic magic." },
 	{ title: "Lost Pig", author: "Admiral Jota", year: 2007, file: "LostPig.z8", ifdb: "mohwfk47yjzii14w", blurb: "You are an orc looking for a runaway pig. Funny, warm and not at all hard." },
 	{ title: "Endless, Nameless", author: "Adam Cadre", year: 2012, file: "nameless.z8", ifdb: "7vtm1rq16hh3xch", blurb: "A strange, self-aware game that keeps rewriting what it is." },
