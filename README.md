@@ -2,7 +2,7 @@
 
 Play Zork and other Z-machine interactive fiction (Infocom games and modern Inform games) in an Obsidian tab, with map-making and hints (for games which support it). Saves and Markdown transcripts go into your vault.
 
-Having grown up playing and loving text adventure games and having made a few myself I thought it would be cool to be able to play them in Obsidian itself. Your boss will never know that you're exploring textual worlds while you're meant to be working!
+Having grown up playing and loving text adventure games and having made a few myself, I thought it would be cool to be able to play them in Obsidian itself. Your boss will never know that you're exploring textual worlds while you're meant to be working!
 
 Desktop only. Games run in a built-in interpreter ([Bocfel](https://github.com/garglk/garglk/tree/master/terps/bocfel), compiled to WebAssembly), so there's nothing else to install. If you'd rather use your own **dfrotz**, the line-based build of [Frotz](https://davidgriffith.gitlab.io/frotz/), pick it under Settings → Interpreter → Engine.
 
