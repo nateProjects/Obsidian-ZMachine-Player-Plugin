@@ -26,6 +26,7 @@ export * from "./mapLayout";
 export * from "./blorb";
 export * from "./identity";
 export * from "./hints";
+export * from "./covers";
 
 export function storyInfo(storyPath: string): StoryInfo {
 	let bytes: Uint8Array | undefined;

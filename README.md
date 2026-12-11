@@ -98,7 +98,8 @@ To delete saves, delete the files in the game's save folder. They show in Obsidi
 
 - **Game notes**: the ✎ button opens `<game> notes.md`, with a section for puzzles and a folded hint callout you can copy.
 - **Story panel** ("Open story panel" in the command palette): your location, what you carried the last time you typed INVENTORY, and buttons for the map, notes, transcript, save and restore. The panel never types INVENTORY for you: in most games that uses a turn.
-- **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description.
+- **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description. For Infocom games, **Get cover** downloads the box art from [IFDB](https://ifdb.org) into the game's folder (only when you ask; nothing is bundled), and **Get missing covers** does the lot.
+- **Games folder.** Story files can live anywhere in the vault. If you'd like one place for them, **Create games folder** (a button in the library, or a command) makes `Interactive Fiction/Games`; change the name under Settings → Library.
 
 Rooms are recognised by the game's room headings (a short title line such as "West of House"), or by the status line with Frotz 2.55+. Two different rooms with the same name, such as Zork's mazes and forests, share one card.
 
@@ -113,7 +114,7 @@ Rooms are recognised by the game's room headings (a short title line such as "We
 
 The hint books and feelies are Activision's copyright, so the plugin includes neither.
 
-**Network use:** the plugin goes online only when you choose "Get hints", to fetch one file from `raw.githubusercontent.com`. Everything else works offline.
+**Network use:** the plugin goes online only when you ask: "Get hints" fetches one file from `raw.githubusercontent.com`, and "Get cover" fetches one record and one picture from `ifdb.org`. Everything else works offline.
 
 Infocom games are recognised by the release and serial number inside the story file (164 releases of 34 games), so a renamed file still gets the right title, hints and links.
 

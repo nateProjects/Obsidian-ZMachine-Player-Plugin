@@ -1,4 +1,4 @@
-import { FuzzySuggestModal, Notice, Plugin, TFile, WorkspaceLeaf } from "obsidian";
+import { FuzzySuggestModal, Notice, Plugin, TFile, TFolder, WorkspaceLeaf } from "obsidian";
 import { DEFAULT_SETTINGS, ZMachineSettingTab, ZMachineSettings, cleanSettings } from "./settings";
 import { STORY_EXTENSIONS, StoryView, VIEW_TYPE_ZMACHINE } from "./view";
 import { StoryPanel, VIEW_TYPE_PANEL } from "./panel";
@@ -71,6 +71,7 @@ export default class ZMachinePlayerPlugin extends Plugin {
 		});
 
 		this.addCommand({ id: "open-panel", name: "Open story panel", callback: () => void this.openPanel() });
+		this.addCommand({ id: "create-story-folder", name: "Create games folder", callback: () => void this.createStoryFolder() });
 		this.addCommand({ id: "open-library", name: "Open story library", callback: () => void this.openLibrary() });
 
 		this.addRibbonIcon("library", "Open story library", () => void this.openLibrary());
@@ -122,6 +123,17 @@ export default class ZMachinePlayerPlugin extends Plugin {
 		if (!leaf) return;
 		if (!existing) await leaf.setViewState({ type: VIEW_TYPE_PANEL, active: true });
 		await this.app.workspace.revealLeaf(leaf);
+	}
+
+	/** Makes the games folder (and any parents) so there is somewhere obvious to drop story files. */
+	async createStoryFolder() {
+		const parts = this.settings.storyFolder.split("/").filter(Boolean);
+		let path = "";
+		for (const part of parts) {
+			path = path ? `${path}/${part}` : part;
+			if (!(this.app.vault.getAbstractFileByPath(path) instanceof TFolder)) await this.app.vault.createFolder(path);
+		}
+		new Notice(`Created “${this.settings.storyFolder}”. Put story files in it and they will show in the library.`);
 	}
 
 	async openLibrary() {

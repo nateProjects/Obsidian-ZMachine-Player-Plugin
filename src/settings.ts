@@ -14,6 +14,7 @@ export interface ZMachineSettings {
 	autosave: "turn" | "close" | "off";
 	autoResume: boolean;
 	gameFolder: string;
+	storyFolder: string;
 	autoMap: boolean;
 	roomNotes: boolean;
 	transcriptMode: TranscriptMode;
@@ -30,6 +31,7 @@ export const DEFAULT_SETTINGS: ZMachineSettings = {
 	autosave: "turn",
 	autoResume: true,
 	gameFolder: "Interactive Fiction",
+	storyFolder: "Interactive Fiction/Games",
 	autoMap: true,
 	roomNotes: false,
 	transcriptMode: "game",
@@ -45,6 +47,7 @@ export function cleanSettings(stored: unknown): ZMachineSettings {
 	if (!["turn", "close", "off"].includes(s.autosave)) s.autosave = DEFAULT_SETTINGS.autosave;
 	if (!["game", "session", "daily"].includes(s.transcriptMode)) s.transcriptMode = DEFAULT_SETTINGS.transcriptMode;
 	s.gameFolder = normalizePath(s.gameFolder?.trim() || DEFAULT_SETTINGS.gameFolder);
+	s.storyFolder = normalizePath(s.storyFolder?.trim() || DEFAULT_SETTINGS.storyFolder);
 	s.dfrotzPath = (s.dfrotzPath ?? "").trim();
 	return s;
 }
@@ -67,6 +70,9 @@ const TEXT = {
 	transcriptMode:
 		"One note per game (a heading per session), a new note each session, or today's daily note (needs the Daily notes core plugin).",
 	roomHeadings: "Start a heading whenever you enter a room (linked to its room note if room notes are on).",
+	storyFolder:
+		"Where to keep story files (.z3, .z5, .zblorb…). The library finds story files anywhere in the vault; " +
+		"this folder is where “Create games folder” makes a home for them.",
 	gameFolder: "Each game gets a folder here for its map, notes and room notes.",
 	autoMap: "Draw a Canvas map as you play: a card per room, an arrow per passage, labelled with the direction or command. Cards you move or add stay put.",
 	roomNotes: "Make a note for each room you visit, with its description; map cards show the note.",
@@ -144,6 +150,23 @@ export class ZMachineSettingTab extends PluginSettingTab {
 						control: { type: "dropdown", key: "autosave", options: AUTOSAVE_OPTIONS },
 					},
 					{ name: "Resume from autosave", desc: TEXT.autoResume, control: { type: "toggle", key: "autoResume" } },
+				],
+			},
+			{
+				type: "group",
+				heading: "Library",
+				items: [
+					{
+						name: "Games folder",
+						desc: TEXT.storyFolder,
+						aliases: ["story files", "library"],
+						control: {
+							type: "folder",
+							key: "storyFolder",
+							placeholder: DEFAULT_SETTINGS.storyFolder,
+							validate: (v: string) => (v.trim() ? undefined : "Choose a folder."),
+						},
+					},
 				],
 			},
 			{
@@ -288,6 +311,17 @@ export class ZMachineSettingTab extends PluginSettingTab {
 			.addToggle((toggle) =>
 				toggle.setValue(settings.autoResume).onChange(async (value) => {
 					settings.autoResume = value;
+					await save();
+				}),
+			);
+
+		new Setting(containerEl).setName("Library").setHeading();
+		new Setting(containerEl)
+			.setName("Games folder")
+			.setDesc(TEXT.storyFolder)
+			.addText((text) =>
+				text.setValue(settings.storyFolder).onChange(async (value) => {
+					settings.storyFolder = normalizePath(value.trim() || DEFAULT_SETTINGS.storyFolder);
 					await save();
 				}),
 			);

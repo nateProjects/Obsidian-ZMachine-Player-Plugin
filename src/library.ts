@@ -1,7 +1,7 @@
 // A tab listing every story file in the vault, with title, author, cover, blurb, when it was last
 // played and how many saves it has.
 
-import { FileSystemAdapter, ItemView, TFile, WorkspaceLeaf, debounce } from "obsidian";
+import { FileSystemAdapter, ItemView, Notice, TFile, TFolder, WorkspaceLeaf, debounce } from "obsidian";
 import { join } from "path";
 import { StoryMetadata, readStoryMetadata } from "./blorb";
 import { INFOCOM_DESCRIPTIONS, INFOCOM_TITLES } from "./data/infocom";
@@ -29,6 +29,10 @@ interface LibraryEntry {
 	gallery?: string;
 	hints: "note" | "available" | "none";
 	feelies: number;
+	/** A cover saved in the game's folder (downloaded from IFDB), when the story file has none of its own. */
+	cover?: TFile;
+	ifdbId?: string;
+	files: GameFiles;
 }
 
 /** "zork1" → "Zork1", "the_lurking-horror" → "The Lurking Horror". */
@@ -86,12 +90,27 @@ export class LibraryView extends ItemView {
 			cls: "zmp-library-count",
 			text: entries.length === 1 ? "1 story in this vault" : `${entries.length} stories in this vault`,
 		});
+		const folder = this.plugin.settings.storyFolder;
+		const folderMissing = !(this.app.vault.getAbstractFileByPath(folder) instanceof TFolder);
+		const tools = header.createDiv({ cls: "zmp-library-tools" });
+		if (folderMissing) {
+			const create = tools.createEl("button", { text: "Create games folder" });
+			create.onclick = () => void this.plugin.createStoryFolder().then(() => this.refresh());
+		}
+		const missing = entries.filter((e) => !e.meta.cover && !e.cover && e.ifdbId);
+		if (missing.length) {
+			const covers = tools.createEl("button", {
+				text: missing.length === 1 ? "Get 1 missing cover" : `Get ${missing.length} missing covers`,
+			});
+			covers.onclick = () => void this.getCovers(missing, covers);
+		}
 		if (!entries.length) {
 			el.createDiv({
 				cls: "zmp-library-empty",
 				text:
-					"No story files yet. Add .z3, .z5, .z8 or .zblorb files anywhere in your vault. With Obsidian Sync, " +
-					"turn on “Sync all other types” so they reach this device.",
+					`No story files yet. Put .z3, .z5, .z8 or .zblorb files in “${folder}” (or anywhere in your vault)` +
+					(folderMissing ? ", and use Create games folder to make that folder" : "") +
+					". With Obsidian Sync, turn on “Sync all other types” so they reach this device.",
 			});
 			return;
 		}
@@ -130,6 +149,9 @@ export class LibraryView extends ItemView {
 					gallery: catalog?.gallery,
 					hints: files.hasHints() ? "note" : HINT_FILES[gameId] ? "available" : "none",
 					feelies: files.feelies().length,
+					cover: files.coverFile(),
+					ifdbId: catalog?.ifdb,
+					files,
 				};
 			}),
 		);
@@ -143,6 +165,8 @@ export class LibraryView extends ItemView {
 			const url = URL.createObjectURL(new Blob([entry.meta.cover.data], { type: entry.meta.cover.mime }));
 			this.coverUrls.push(url);
 			cover.createEl("img", { attr: { src: url, alt: `Cover of ${entry.title}` } });
+		} else if (entry.cover) {
+			cover.createEl("img", { attr: { src: this.app.vault.getResourcePath(entry.cover), alt: `Cover of ${entry.title}` } });
 		} else {
 			cover.addClass("zmp-library-cover-blank");
 			cover.createSpan({ text: entry.title.charAt(0) });
@@ -173,5 +197,30 @@ export class LibraryView extends ItemView {
 		const actions = body.createDiv({ cls: "zmp-library-actions" });
 		const play = actions.createEl("button", { text: entry.lastPlayed ? "Continue" : "Play", cls: "mod-cta" });
 		play.onclick = () => void this.plugin.playStory(entry.file);
+		if (!entry.meta.cover && !entry.cover && entry.ifdbId) {
+			const get = actions.createEl("button", { text: "Get cover" });
+			get.onclick = () => {
+				get.disabled = true;
+				get.setText("Getting…");
+				void entry.files.downloadCover(entry.ifdbId).then((file) => (file ? this.refresh() : this.refreshButton(get)));
+			};
+		}
+	}
+
+	private refreshButton(button: HTMLButtonElement) {
+		button.disabled = false;
+		button.setText("Get cover");
+	}
+
+	/** One game at a time, so IFDB is not hit in a burst. */
+	private async getCovers(entries: LibraryEntry[], button: HTMLButtonElement) {
+		button.disabled = true;
+		let got = 0;
+		for (const [i, entry] of entries.entries()) {
+			button.setText(`Getting covers… ${i + 1}/${entries.length}`);
+			if (await entry.files.downloadCover(entry.ifdbId, true)) got++;
+		}
+		new Notice(`Got ${got} of ${entries.length} covers from IFDB.`);
+		await this.refresh();
 	}
 }
