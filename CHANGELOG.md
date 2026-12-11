@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - **Free games.** **Add free games…** (a button in the library, and a command) offers ten well-loved Z-machine games that their authors give away: Photopia, Curses, Jigsaw, Spider and Web, Shade, Anchorhead, Savoir-Faire, Lost Pig, Endless, Nameless and Weird City Interloper. Each downloads from the IF Archive into your games folder only when you choose it, and nothing is bundled. Their covers can then be fetched like the Infocom ones. The IF Archive is closed to some countries, and Anchorhead's file is restricted from some places; the plugin says so and links the game's IFDB page.
 - **Upper window.** The built-in engine now shows a game's own upper window: boxed epigraphs and quotes (Curses, Jigsaw, Photopia) and the extra rows menus use, as fixed-width text above the story. Before, only the status row was shown.
