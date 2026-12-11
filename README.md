@@ -1,6 +1,8 @@
 # Z-Machine Player for Obsidian
 
-Play Zork and other Z-machine interactive fiction (Infocom games and modern Inform games) in an Obsidian tab. Saves and Markdown transcripts go into your vault.
+Play Zork and other Z-machine interactive fiction (Infocom games and modern Inform games) in an Obsidian tab, with map-making and hints (for games which support it). Saves and Markdown transcripts go into your vault.
+
+Having grown up playing and loving text adventure games and having made a few myself, I thought it would be cool to be able to play them in Obsidian itself. Your boss will never know that you're exploring textual worlds while you're meant to be working!
 
 Desktop only. Games run in a built-in interpreter ([Bocfel](https://github.com/garglk/garglk/tree/master/terps/bocfel), compiled to WebAssembly), so there's nothing else to install. If you'd rather use your own **dfrotz**, the line-based build of [Frotz](https://davidgriffith.gitlab.io/frotz/), pick it under Settings → Interpreter → Engine.
 
@@ -60,7 +62,7 @@ Put story files (`.z1`–`.z8`, `.zblorb`, `.zlb`) anywhere in your vault and cl
 
 Bring your own story files. Infocom's games are still under copyright; Microsoft released Zork I–III under the MIT licence in 2025.
 
-![The story library, with a card for each story file in the vault](images/1-library.png)
+![The story library, with a card for each story file in the vault, here with the free games added](images/10-free-games-library.png)
 
 ## Saves and autosave
 
@@ -98,8 +100,8 @@ To delete saves, delete the files in the game's save folder. They show in Obsidi
 
 - **Game notes**: the ✎ button opens `<game> notes.md`, with a section for puzzles and a folded hint callout you can copy.
 - **Story panel** ("Open story panel" in the command palette): your location, what you carried the last time you typed INVENTORY, and buttons for the map, notes, transcript, save and restore. The panel never types INVENTORY for you: in most games that uses a turn.
-- **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description. For Infocom games, Cards carry **Hints available** and **Hints saved** badges (with a **Get hints** / **Open hints** button) and a feelies count. **Get cover** downloads the box art from [IFDB](https://ifdb.org) into the game's folder (only when you ask; nothing is bundled), and **Get missing covers** does the lot.
-- **Free games.** **Add free games…** (in the library, or the command palette) downloads ten free Z-machine classics (Photopia, Curses, Jigsaw, Spider and Web, Shade, Slouching Towards Bedlam, Savoir-Faire, Lost Pig, Endless, Nameless and Weird City Interloper) from the IF Archive into your games folder. Each is fetched only when you choose it. The archive is closed to some countries; if a download fails, the notice points you to the game's IFDB page.
+- **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description. Cards for Infocom games and the free ones that have hints carry **Hints available** and **Hints saved** badges (with a **Get hints** / **Open hints** button) and a feelies count. **Get cover** downloads the box art from [IFDB](https://ifdb.org) into the game's folder (only when you ask; nothing is bundled), and **Get missing covers** does the lot.
+- **Free games.** **Add free games…** (in the library, or the command palette) downloads eleven free Z-machine classics (Photopia, Curses, Jigsaw, Spider and Web, Shade, Slouching Towards Bedlam, Savoir-Faire, Lost Pig, Endless, Nameless and Weird City Interloper) from the IF Archive into your games folder. Each is fetched only when you choose it. The archive is closed to some countries; if a download fails, the notice points you to the game's IFDB page.
 - **Games folder.** Story files can live anywhere in the vault. If you'd like one place for them, **Create games folder** (a button in the library, or a command) makes `Interactive Fiction/Games`; change the name under Settings → Library.
 
 Rooms are recognised by the game's room headings (a short title line such as "West of House"), or by the status line with Frotz 2.55+. Rooms that share a name are told apart when their descriptions clearly differ or you reach them by a new path ("Forest", "Forest (2)"); rooms with identical names and descriptions, such as Zork's mazes, share one card. A move into the dark is drawn as a "Dark room".
