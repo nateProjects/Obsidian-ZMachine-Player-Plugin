@@ -8,7 +8,6 @@ Desktop only. The plugin runs **dfrotz**, the line-based build of [Frotz](https:
 
 ![The same game in a dark theme](images/2.10-dark-theme.png)
 
-
 ## Install
 
 You need two things: the plugin, and dfrotz for it to run.
@@ -61,7 +60,6 @@ Bring your own story files. Infocom's games are still under copyright; Microsoft
 
 ![The story library, with a card for each story file in the vault](images/1-library.png)
 
-
 ## Saves and autosave
 
 Each game gets a folder under `Interactive Fiction/Saves/<game>/`. The files are standard Quetzal saves, so Frotz, Gargoyle, Lectrote and Parchment can open them too.
@@ -89,11 +87,13 @@ To delete saves, delete the files in the game's save folder. They show in Obsidi
 
 ![The restore list, showing each save with its time and room](images/4-restore-list.png)
 
-
 ## Maps, notes and the story panel
 
 - **Map.** Each game gets a Canvas map at `Interactive Fiction/<game>/<game> map.canvas`, drawn as you play. Rooms are placed in the direction you went; arrows are labelled with the direction or the command ("climb tree"), and become two-headed ("n ↔ s") when you come back the other way. Move, colour or annotate cards freely: the plugin only adds new rooms and passages. Open it with the 🗺 button in the game tab.
 - **Room notes** (off by default; Settings → Maps and notes): a note per room under `Interactive Fiction/<game>/Rooms/`, starting with the room's description. Map cards link to the note, and transcripts and the story panel link to it too.
+
+  ![A room note, with the first description quoted](images/8-room-note.png)
+
 - **Game notes**: the ✎ button opens `<game> notes.md`, with a section for puzzles and a folded hint callout you can copy.
 - **Story panel** ("Open story panel" in the command palette): your location, what you carried the last time you typed INVENTORY, and buttons for the map, notes, transcript, save and restore. The panel never types INVENTORY for you: in most games that uses a turn.
 - **Story library** (the library icon in the ribbon): every story file in your vault with its title, author, cover and blurb, when you last played and how many saves you have. Titles and covers come from Blorb files' own metadata; the Infocom games also get a short description.
@@ -101,9 +101,6 @@ To delete saves, delete the files in the game's save folder. They show in Obsidi
 Rooms are recognised by the game's room headings (a short title line such as "West of House"), or by the status line with Frotz 2.55+. Two different rooms with the same name, such as Zork's mazes and forests, share one card.
 
 ![The Canvas map drawn while playing Zork I](images/5-map.png)
-
-![A room note, with the first description quoted](images/8-room-note.png)
-
 
 ## Hints and feelies
 
@@ -120,7 +117,6 @@ Infocom games are recognised by the release and serial number inside the story f
 
 ![A feelies note](images/7-feelies-note.png)
 
-
 ## Transcripts
 
 With **Write transcripts** on, your commands are written in bold and each room you enter gets a heading (a link to its room note when room notes are on). Choose where turns go under Settings → Transcripts:
@@ -132,7 +128,6 @@ With **Write transcripts** on, your commands are written in bold and each room y
 Open the transcript from the tab's 📄 button.
 
 ![A transcript note, with room headings as links and commands in bold](images/9-transcript.png)
-
 
 ## Syncing between devices
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+- Added the author to the plugin manifest.
+- The automated tests now pass on both dfrotz 2.54 and 2.55 (they assumed 2.54's blank status line). The real-Obsidian checks above were still done with 2.54.
+- README: BRAT install instructions and screenshots.
+
 ## 0.3.1
 
 Tested in Obsidian 1.15.1 on Linux with dfrotz 2.54.
