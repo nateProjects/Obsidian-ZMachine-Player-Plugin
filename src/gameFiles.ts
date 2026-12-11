@@ -4,7 +4,8 @@
 import { App, Notice, TFile, TFolder, normalizePath, requestUrl } from "obsidian";
 import { CanvasData, addMove, ensureRoom, parseCanvas, stringifyCanvas } from "./mapLayout";
 import { Move } from "./tracker";
-import { HintQuestion, hintsToMarkdown, hintsUrl, parseHintsMarkdown } from "./hints";
+import { HintQuestion, REMOTE_HINTS, bundledHintsToMarkdown, hintsToMarkdown, hintsUrl, parseHintsHtml, parseHintsMarkdown } from "./hints";
+import { FREE_HINTS } from "./data/freeHints";
 import { CatalogGame } from "./data/infocomCatalog";
 import { ifdbUrl } from "./identity";
 import { coverUrlFrom, ifdbRecordUrl, imageExtension } from "./covers";
@@ -158,6 +159,20 @@ export class GameFiles {
 
 	/** Downloads this game's hint book from GitHub (only when the player asks) and opens it. */
 	async downloadHints(): Promise<boolean> {
+		// Hints written for the free games ship with the plugin: no download.
+		const bundled = this.options.gameId ? FREE_HINTS[this.options.gameId] : undefined;
+		if (bundled) return this.saveHintsMarkdown(bundledHintsToMarkdown(bundled));
+		const remote = this.options.gameId ? REMOTE_HINTS[this.options.gameId] : undefined;
+		if (remote) {
+			try {
+				const book = parseHintsHtml((await requestUrl({ url: remote.url })).text, remote.title, remote.credit);
+				if (!book.sections.length) throw new Error("the page was not in the expected format");
+				return this.saveHintsMarkdown(bundledHintsToMarkdown(book));
+			} catch (e) {
+				new Notice(`Could not download the hints: ${(e as Error).message}`);
+				return false;
+			}
+		}
 		const url = this.options.gameId ? hintsUrl(this.options.gameId) : undefined;
 		if (!url) {
 			new Notice("There is no hint book for this game in infocom-hints-html. You can import one from a JSON file.");
@@ -193,6 +208,10 @@ export class GameFiles {
 			new Notice((e as Error).message);
 			return false;
 		}
+		return this.saveHintsMarkdown(markdown);
+	}
+
+	private async saveHintsMarkdown(markdown: string) {
 		await this.enqueue(async () => {
 			await this.ensureFolder(this.folder);
 			const existing = this.app.vault.getAbstractFileByPath(this.hintsPath);

@@ -164,6 +164,21 @@ test("hints: downloaded on request, then matched to what the player carries", as
   await h.view.onClose();
 });
 
+test("hints: a free game's hints come with the plugin, with no download", async () => {
+  const vault = newVault();
+  const asked = [];
+  setRequestUrl((url) => { asked.push(url); return {}; });
+  const h = await open(vault, {});
+  h.view.gameFiles.options.gameId = "tangle"; // as if the file were Spider and Web's Tangle.z5
+  assert.equal(await h.view.gameFiles.downloadHints(), true);
+  assert.deepEqual(asked, [], "nothing was fetched");
+  const md = readFileSync(join(vault, "Interactive Fiction/zork1/zork1 hints.md"), "utf8");
+  assert.match(md, /Hints for Spider and Web/);
+  assert.match(md, /> \[!question\]- How do I get through the door at the end of the alley\?/);
+  assert.equal(h.view.storyState().hasHints, true);
+  await h.view.onClose();
+});
+
 test("hints: a renamed story file is still recognised, and a bad download says why", async () => {
   const vault = newVault();
   copyFileSync(join(vault, "Games", "zork1.z3"), join(vault, "Games", "MYGAME.z3"));

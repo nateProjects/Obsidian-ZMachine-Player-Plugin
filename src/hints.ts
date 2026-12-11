@@ -80,6 +80,74 @@ export function hintsToMarkdown(book: HintNode, source: string): string {
 	return out.join("\n");
 }
 
+/** Hints written for this plugin (original wording) for the free games, bundled and used offline. */
+export interface BundledHintBook {
+	title: string;
+	/** Where the facts came from, shown at the top of the note. */
+	credit: string;
+	sections: { title: string; questions: { q: string; hints: string[] }[] }[];
+}
+
+/** A bundled hint book → the same Markdown as a downloaded one, so the panel and "hints for here" work alike. */
+export function bundledHintsToMarkdown(book: BundledHintBook): string {
+	const out: string[] = [
+		`Hints for ${book.title}, written for Z-Machine Player. ${book.credit}`,
+		"Each question and each hint stays folded until you click it; the last hint is the answer.",
+		"",
+	];
+	for (const section of book.sections) {
+		out.push(`## ${section.title}`, "");
+		for (const { q, hints } of section.questions) {
+			const parts = [`[!question]- ${q}`];
+			hints.forEach((h, i) => {
+				const label = `Hint ${i + 1}${i === hints.length - 1 && hints.length > 1 ? " (answer)" : ""}`;
+				parts.push("", quote(`[!tip]- ${label}\n${h}`, 1));
+			});
+			out.push(quote(parts.join("\n"), 1), "");
+		}
+	}
+	return out.join("\n");
+}
+
+/** Hint pages published on the web by their authors: fetched only when the player asks, never bundled. */
+export const REMOTE_HINTS: Record<string, { title: string; url: string; credit: string }> = {
+	"savoir-faire": {
+		title: "Savoir-Faire",
+		url: "https://ifarchive.org/if-archive/solutions/SavoirFaireInvisiHints.html",
+		credit: "Hints written by the game's author, Emily Short, downloaded from the IF Archive.",
+	},
+};
+
+/**
+ * Reads an author's hint page in the usual InvisiClues-style HTML: an h2 for each section, a bold line
+ * for each question and the hints in the lines that follow (hidden in white-on-white on the page).
+ */
+export function parseHintsHtml(html: string, title: string, credit: string): BundledHintBook {
+	const text = (h: string) =>
+		htmlToMarkdown(h).replace(/\s+/g, " ").trim();
+	const sections: BundledHintBook["sections"] = [];
+	const body = html.slice(Math.max(0, html.search(/<h2/i)));
+	for (const chunk of body.split(/<h2[^>]*>/i).slice(1)) {
+		const end = chunk.search(/<\/h2>/i);
+		const heading = text(chunk.slice(0, end));
+		const questions: { q: string; hints: string[] }[] = [];
+		const re = /<b>([\s\S]*?)<\/b>|<font[^>]*>([\s\S]*?)<\/font>/gi;
+		let m: RegExpExecArray | null;
+		while ((m = re.exec(chunk.slice(end)))) {
+			if (m[1] !== undefined) {
+				const q = text(m[1]);
+				if (q) questions.push({ q, hints: [] });
+			} else if (questions.length) {
+				const h = text(m[2]);
+				if (h) questions[questions.length - 1].hints.push(h);
+			}
+		}
+		const usable = questions.filter((q) => q.hints.length);
+		if (heading && usable.length) sections.push({ title: heading, questions: usable });
+	}
+	return { title, credit, sections };
+}
+
 export interface HintQuestion {
 	section: string;
 	question: string;

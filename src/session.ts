@@ -28,6 +28,7 @@ export * from "./identity";
 export * from "./hints";
 export * from "./covers";
 export * from "./freeGames";
+export * from "./data/freeHints";
 
 export function storyInfo(storyPath: string): StoryInfo {
 	let bytes: Uint8Array | undefined;
