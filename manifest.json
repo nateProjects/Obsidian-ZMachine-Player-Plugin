@@ -1,7 +1,7 @@
 {
 	"id": "z-machine-player",
 	"name": "Z-Machine Player",
-	"version": "0.6.1",
+	"version": "0.6.2",
 	"minAppVersion": "1.13.1",
 	"description": "Play Z-machine interactive fiction (Zork and other Infocom and Inform games) in a tab, with saves, maps, hints and Markdown transcripts in your vault. Built-in engine; dfrotz optional.",
 	"author": "nateProjects",
