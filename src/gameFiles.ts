@@ -260,7 +260,7 @@ export class GameFiles {
 			return await this.enqueue(async () => {
 				await this.ensureFolder(this.folder);
 				const existing = this.coverFile();
-				if (existing) await this.app.vault.trash(existing, true);
+				if (existing) await this.app.fileManager.trashFile(existing);
 				return this.app.vault.createBinary(normalizePath(`${this.folder}/cover.${ext}`), bytes.buffer);
 			});
 		} catch (e) {

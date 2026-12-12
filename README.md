@@ -119,6 +119,11 @@ The hint books and feelies are Activision's copyright, so the plugin includes ne
 
 **Network use:** the plugin goes online only when you ask: "Get hints" fetches one file from `raw.githubusercontent.com` (or, for Savoir-Faire, one page from `ifarchive.org`), "Get cover" fetches one record and one picture from `ifdb.org`, and "Add free games" fetches the games you choose from `ifarchive.org`. Everything else works offline.
 
+**What the plugin accesses:** Obsidian's review flags three things, so here is what each is for.
+- *Files outside the vault API (Node `fs`):* the story file and your save files are read from, and saves written to, disk paths inside your vault folder, because the game engines work with real files. Nothing outside the vault is touched, apart from the dfrotz path you set.
+- *Shell commands (`child_process`):* only with the optional dfrotz engine, which runs your own dfrotz program, and for the **Test** button next to its path. The built-in engine runs no external programs. This is why the plugin is desktop only.
+- *Listing the vault's files:* the library scans for story files (`.z3`, `.z5`, `.z8`, `.zblorb` and so on), and the hint importer lists `.json` files, so you can pick one. File contents are read only for the games you open and the hint file you choose.
+
 Infocom games are recognised by the release and serial number inside the story file (164 releases of 34 games), so a renamed file still gets the right title, hints and links.
 
 ![A feelies note](images/7-feelies-note.png)

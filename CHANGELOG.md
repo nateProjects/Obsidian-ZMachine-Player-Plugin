@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2
+
+- Needs Obsidian 1.13.1 or later (was 1.5.0): the settings page already used the newer settings API, and the story panel uses `revealLeaf`, so the old number was wrong. The pre-1.13 settings fallback is gone.
+- Replacing a cover now uses Obsidian's file-deletion setting (`FileManager.trashFile`).
+- Release files now carry build-provenance attestations, so you can verify they were built from this repository.
+
 ## 0.6.1
 
 - Manifest description updated: the built-in engine is the default and dfrotz is optional. README: new intro and a library screenshot showing the free games.
