@@ -16,14 +16,15 @@ Install the plugin and you're ready to play: the interpreter is built in.
 
 ### Install the plugin
 
-There's no community-directory listing yet, so for now it's either BRAT or a manual install.
+**From the community plugins directory** ([listing](https://community.obsidian.md/plugins/z-machine-player)): this is the easy way, and Obsidian keeps it up to date.
 
-**With BRAT (easiest, and updates itself):** [BRAT](https://github.com/TfTHacker/obsidian42-brat) installs plugins straight from a GitHub repository's releases.
+1. Open Settings → Community plugins. If Restricted mode is on, turn it off.
+2. Choose **Browse** and search for **Z-Machine Player**.
+3. Choose **Install**, then **Enable**.
 
-1. Install **Obsidian42 - BRAT** from Settings → Community plugins → Browse, and enable it.
-2. Open the command palette and run **BRAT: Add a beta plugin for testing**.
-3. Paste `https://github.com/nateProjects/Obsidian-ZMachine-Player-Plugin` and choose **Add Plugin**. BRAT picks the latest release.
-4. Enable **Z-Machine Player** under Settings → Community plugins. BRAT checks for new releases on startup and offers updates.
+It needs Obsidian 1.13.1 or later, on desktop.
+
+**To try a new version before it reaches the directory:** [BRAT](https://github.com/TfTHacker/obsidian42-brat) can install straight from this repository's releases. Add `https://github.com/nateProjects/Obsidian-ZMachine-Player-Plugin` with **BRAT: Add a beta plugin for testing**. (If you had it installed this way, remove it from BRAT before installing from the directory.)
 
 **From a release by hand:** download `main.js`, `manifest.json` and `styles.css` and put them in `<vault>/.obsidian/plugins/z-machine-player/`.
 
