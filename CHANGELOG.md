@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3
+
+- README: install instructions now point to the community plugins directory, with BRAT as a way to try new versions first, and there is a short note on what the plugin accesses. No code changes.
+
 ## 0.6.2
 
 - Needs Obsidian 1.13.1 or later (was 1.5.0): the settings page already used the newer settings API, and the story panel uses `revealLeaf`, so the old number was wrong. The pre-1.13 settings fallback is gone.
